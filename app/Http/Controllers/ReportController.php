@@ -4,26 +4,19 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Token;
 use App\Models\Product;
 use App\Models\TransactionLog;
+use App\Models\User;
 use Carbon\Carbon;
 
-/**
- * Class ReportController [TA-PKG-C-01]
- * Module 4 Reporting Methods: Compiles the 6 Redemption & Token Usage Reports
- * for RedemptionReportView and RedemptionExportView.
- */
 class ReportController extends Controller
 {
-    /**
-     * Compile all 6 Module 4 report datasets (with optional category/date filters for Report #1).
-     */
     private function buildRedemptionReportData(Request $request)
     {
         // 1. Redemption Transaction Report (Filterable by Product Category & Date)
-        $txQuery = TransactionLog::with(['user', 'product', 'token'])
-            ->orderBy('timeRedeem', 'desc');
+        $txQuery = TransactionLog::with(['user', 'product', 'token'])->orderBy('timeRedeem', 'desc');
 
         if ($request->filled('productId')) {
             $txQuery->where('productId', $request->productId);
@@ -75,6 +68,21 @@ class ReportController extends Controller
             ->orWhere('expiryDate', '<', Carbon::now())
             ->count();
 
+        // 7. Percent Spending Wheel Chart Data (Overall Budget & Active Student)
+        $totalAllocatedPool = Token::sum('tokenValue');
+        $totalRemainingPool = Token::sum('tokenBalance');
+        $budgetSpentPercent = $totalAllocatedPool > 0
+            ? round(($grandTotalClaimed / $totalAllocatedPool) * 100, 1)
+            : 0;
+
+        $activeStudentId = Auth::id() ?? $request->input('userId', 1);
+        $activeStudent = User::find($activeStudentId) ?? User::first();
+        $studentCategoryBreakdown = $activeStudent
+            ? Product::withSum(['transactionLogs' => function ($q) use ($activeStudent) {
+                $q->where('userId', $activeStudent->userId);
+            }], 'amountRedeem')->get()
+            : collect();
+
         return compact(
             'transactionReports',
             'products',
@@ -89,21 +97,20 @@ class ReportController extends Controller
             'itemReports',
             'activeValidCount',
             'expiringSoonCount',
-            'expiredCount'
+            'expiredCount',
+            'totalAllocatedPool',
+            'totalRemainingPool',
+            'budgetSpentPercent',
+            'activeStudent',
+            'studentCategoryBreakdown'
         );
     }
 
-    /**
-     * 1. RedemptionReportView: Main Module 4 Report & Monitoring page (all 6 reports + filters).
-     */
     public function redemptionReport(Request $request)
     {
         return view('ReportView.RedemptionReportView', $this->buildRedemptionReportData($request));
     }
 
-    /**
-     * 2. RedemptionExportView: Official preview, Print/PDF, and CSV export for Module 4.
-     */
     public function redemptionExport(Request $request)
     {
         $data = $this->buildRedemptionReportData($request);

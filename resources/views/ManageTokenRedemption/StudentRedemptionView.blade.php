@@ -5,85 +5,158 @@
 @section('header', 'Token Redemption')
 
 @section('content')
-<div class="mb-3 d-flex justify-content-between align-items-center">
-    <span class="text-muted">Logged in as: <strong>{{ $student->userName }}</strong></span>
+@guest
+<div class="trust-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="small text-muted"><i class="bi bi-person-circle me-1"></i> Active Student Preview: <strong>{{ $student->userName }}</strong></span>
     <div class="btn-group btn-group-sm">
         <a href="{{ route('student.redemption', 1) }}" class="btn btn-outline-dark {{ $student->userId == 1 ? 'active' : '' }}">Ahmad Tan</a>
         <a href="{{ route('student.redemption', 2) }}" class="btn btn-outline-dark {{ $student->userId == 2 ? 'active' : '' }}">Nur Aisyah</a>
     </div>
 </div>
+@endguest
 
 @if($tokens->isNotEmpty())
-    @php $activeToken = $tokens->first(); @endphp
+    @php
+        $activeToken = $tokens->first();
+        $spentAmount = max(0, $activeToken->tokenValue - $activeToken->tokenBalance);
+        $spentPercent = $activeToken->tokenValue > 0 ? round(($spentAmount / $activeToken->tokenValue) * 100, 1) : 0;
+        $remainingPercent = max(0, 100 - $spentPercent);
+    @endphp
+
     <div class="row g-4 mb-4">
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100 p-3">
-                <h6 class="fw-bold mb-3">TOKEN DETAILS</h6>
-                <table class="table table-borderless table-sm mb-0">
-                    <tr><td class="text-muted">Token ID</td><td>: <strong>#{{ $activeToken->tokenId }}</strong></td></tr>
-                    <tr><td class="text-muted">Token Value RM</td><td>: {{ number_format($activeToken->tokenValue, 2) }}</td></tr>
-                    <tr><td class="text-muted">Expired Date</td><td>: {{ \Carbon\Carbon::parse($activeToken->expiryDate)->format('d/m/Y') }}</td></tr>
-                    <tr><td class="text-muted">Balance</td><td>: <strong class="text-success">RM {{ number_format($activeToken->tokenBalance, 2) }}</strong></td></tr>
-                    <tr><td class="text-muted">Status</td><td>: <span class="badge bg-{{ $activeToken->tokenStatus === 'Active' ? 'success' : 'secondary' }}">{{ $activeToken->tokenStatus }}</span></td></tr>
-                </table>
+        <!-- Digital Token Wallet Card -->
+        <div class="col-lg-5">
+            <div class="digital-token-card h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-pill">
+                            <i class="bi bi-shield-fill-check me-1"></i> {{ strtoupper($activeToken->tokenStatus) }} TOKEN
+                        </span>
+                        <span class="opacity-75 small fw-semibold">ID: #{{ $activeToken->tokenId }}</span>
+                    </div>
+                    <small class="text-uppercase opacity-75 d-block">Available Balance</small>
+                    <h1 class="display-5 fw-bold mb-1" style="color: #F5F500;">RM {{ number_format($activeToken->tokenBalance, 2) }}</h1>
+                    <p class="small opacity-75 mb-4">of RM {{ number_format($activeToken->tokenValue, 2) }} allocated allowance</p>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between small opacity-75 border-top border-secondary pt-3 mb-3">
+                        <span><i class="bi bi-calendar-event me-1"></i> Valid Until:</span>
+                        <strong class="text-white">{{ \Carbon\Carbon::parse($activeToken->expiryDate)->format('d M Y') }}</strong>
+                    </div>
+                    <button type="button" class="btn btn-role w-100 py-2" data-bs-toggle="modal" data-bs-target="#barcodeModal">
+                        <i class="bi bi-upc-scan me-2"></i> SHOW TOKEN BARCODE
+                    </button>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100 p-3">
-                <h6 class="fw-bold mb-3">ELIGIBLE ITEM</h6>
-                <p class="small text-muted mb-2">Allocated Category: <strong>{{ $activeToken->allocatedItem }}</strong></p>
-                <ol class="small mb-0">
-                    <li>Food Pack (Eggs, Bread, Instant Noodles, Milk)</li>
-                    <li>Daily Necessity (Tissue, Bath Soap)</li>
-                    <li>Stationery (Pen, Exercise Book)</li>
-                </ol>
+        <!-- Percent Spending Wheel Chart (SRS Table 3.4 Remaining Balance Progress Ring) -->
+        <div class="col-lg-4">
+            <div class="trust-card trust-card-accent h-100">
+                <div class="trust-card-header">
+                    <span><i class="bi bi-pie-chart-fill me-2"></i> Token Spending Wheel</span>
+                    <span class="badge bg-dark rounded-pill">{{ $spentPercent }}% Used</span>
+                </div>
+                <div class="p-3 d-flex flex-column align-items-center justify-content-center" style="min-height: 240px;">
+                    <div style="width: 175px; height: 175px; position: relative;">
+                        <canvas id="studentSpendingWheel"></canvas>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;">
+                            <span class="fw-extrabold fs-4">{{ $spentPercent }}%</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">SPENT</small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mt-3 small">
+                        <span><i class="bi bi-circle-fill text-warning me-1"></i> Spent: <strong>RM {{ number_format($spentAmount, 2) }}</strong></span>
+                        <span><i class="bi bi-circle-fill text-dark me-1"></i> Left: <strong>RM {{ number_format($activeToken->tokenBalance, 2) }}</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eligible Items Card (SRS Fig 3.6) -->
+        <div class="col-lg-3">
+            <div class="trust-card trust-card-accent h-100">
+                <div class="trust-card-header">
+                    <span><i class="bi bi-bag-check-fill me-2"></i> Eligible Items</span>
+                </div>
+                <div class="p-3">
+                    <div class="p-2 rounded-3 bg-light small mb-3">
+                        Category: <strong>{{ $activeToken->allocatedItem }}</strong>
+                    </div>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                        <li><i class="bi bi-check2-circle text-success me-2"></i>Eggs, Bread & Instant Noodles</li>
+                        <li><i class="bi bi-check2-circle text-success me-2"></i>Fresh Milk & Dry Food</li>
+                        <li><i class="bi bi-check2-circle text-success me-2"></i>Tissue & Bath Soap</li>
+                        <li><i class="bi bi-check2-circle text-success me-2"></i>Pens & Exercise Books</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="text-center mb-4">
-        <button type="button" class="btn btn-role px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#barcodeModal">
-            SHOW TOKEN BARCODE
-        </button>
-    </div>
-
-    <!-- Token Barcode Modal -->
+    <!-- Token Barcode Modal (SRS Fig 3.7) -->
     <div class="modal fade" id="barcodeModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content text-center p-4">
-                <h5 class="fw-bold mb-3">TOKEN BARCODE</h5>
-                <div class="my-3 py-3 border rounded bg-light">
-                    <div style="font-family: 'Courier New', monospace; font-size: 2.2rem; letter-spacing: 3px; font-weight: 900;">
+            <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4">
+                <h5 class="fw-bold mb-1">DIGITAL TOKEN BARCODE</h5>
+                <p class="text-muted small mb-3">Present this barcode at the PETAKOM Mart counter</p>
+                <div class="my-2 py-4 px-3 border rounded-4 bg-light">
+                    <div style="font-family: 'Courier New', monospace; font-size: 2.3rem; letter-spacing: 3px; font-weight: 900;">
                         ||||| |||| ||| ||||| || ||||
                     </div>
-                    <div class="fw-bold mt-2">TOKEN ID: {{ $activeToken->tokenId }}</div>
+                    <div class="fw-bold mt-2">TOKEN ID: #{{ $activeToken->tokenId }}</div>
                 </div>
-                <div>
-                    <button type="button" class="btn btn-role px-4" data-bs-dismiss="modal">Close</button>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-role px-5" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        new Chart(document.getElementById('studentSpendingWheel'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Spent (RM)', 'Remaining (RM)'],
+                datasets: [{
+                    data: [{{ $spentAmount }}, {{ $activeToken->tokenBalance }}],
+                    backgroundColor: ['#F5D000', '#1e293b'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                cutout: '72%',
+                plugins: { legend: { display: false } }
+            }
+        });
+    </script>
+    @endpush
 @endif
 
-<div class="card shadow-sm">
-    <div class="card-header bg-white fw-bold">My Redemption History</div>
+<!-- Student Redemption History -->
+<div class="trust-card">
+    <div class="trust-card-header">
+        <span><i class="bi bi-clock-history me-2"></i> My Redemption History</span>
+        <span class="badge bg-light text-dark border">{{ $transactions->count() }} Transactions</span>
+    </div>
     <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-            <thead class="table-light">
+        <table class="table table-hover mb-0">
+            <thead>
                 <tr><th>Token ID</th><th>Item Redeemed</th><th>Amount Used</th><th>Date & Time</th></tr>
             </thead>
             <tbody>
                 @forelse($transactions as $tx)
                     <tr>
-                        <td>#{{ $tx->tokenId }}</td>
+                        <td class="fw-bold">#{{ $tx->tokenId }}</td>
                         <td>{{ $tx->product->productName }}</td>
-                        <td>RM {{ number_format($tx->amountRedeem, 2) }}</td>
-                        <td>{{ \Carbon\Carbon::parse($tx->timeRedeem)->format('d/m/Y H:i') }}</td>
+                        <td class="fw-bold text-danger">- RM {{ number_format($tx->amountRedeem, 2) }}</td>
+                        <td class="text-muted small">{{ \Carbon\Carbon::parse($tx->timeRedeem)->format('d M Y, h:i A') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="text-center text-muted py-3">No redemption transactions yet.</td></tr>
+                    <tr><td colspan="4" class="text-center text-muted py-4">No redemption transactions yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
