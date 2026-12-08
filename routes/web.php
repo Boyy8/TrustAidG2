@@ -1,32 +1,73 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TokenController;
+use App\Http\Controllers\TokenRedemptionController;
 use App\Http\Controllers\ReportController;
 
+/*
+|--------------------------------------------------------------------------
+| Default Entry Point
+|--------------------------------------------------------------------------
+*/
 Route::get('/', function () {
     return redirect()->route('petakom.redemption');
 });
 
-// Module 4: ManageTokenRedemption [TA-PKG-V-04] via TokenController
-Route::prefix('redemption')->group(function () {
-    // Student View: Show token ID, balance & redemption notifications
-    Route::get('/student/{userId?}', [TokenController::class, 'studentView'])->name('student.redemption');
+/*
+|--------------------------------------------------------------------------
+| MODULE 1: User Profile & Authentication (Assigned to Teammate)
+|--------------------------------------------------------------------------
+*/
+// Add Module 1 routes here...
 
-    // PETAKOM Mart Views: Verify token, process redemption & view outlet transactions
-    Route::get('/petakom', [TokenController::class, 'petakomRedemptionView'])->name('petakom.redemption');
-    Route::post('/petakom/process', [TokenController::class, 'processRedemption'])->name('petakom.process');
-    Route::get('/petakom/transactions', [TokenController::class, 'petakomTransactionView'])->name('petakom.transactions');
 
-    // TD HEPA & Admin Monitoring Views
-    Route::get('/tdhepa/logs', [TokenController::class, 'tdhepaLogsView'])->name('tdhepa.logs');
-    Route::get('/admin/monitoring', [TokenController::class, 'adminMonitoringView'])->name('admin.monitoring');
-});
+/*
+|--------------------------------------------------------------------------
+| MODULE 2: Eligibility Identification & Approval (Assigned to Teammate)
+|--------------------------------------------------------------------------
+*/
+// Add Module 2 routes here...
 
-// Module 4: ReportView [TA-PKG-V-05] via ReportController
-Route::prefix('reports')->group(function () {
-    Route::get('/dashboard', [ReportController::class, 'dashboard'])->name('reports.dashboard');
-    Route::get('/transactions', [ReportController::class, 'transactionReport'])->name('reports.transactions');
-    Route::get('/vendor-sales', [ReportController::class, 'vendorSalesReport'])->name('reports.vendor');
-    Route::get('/export', [ReportController::class, 'exportReport'])->name('reports.export');
+
+/*
+|--------------------------------------------------------------------------
+| MODULE 3: Token Generation & Management (Assigned to Teammate)
+|--------------------------------------------------------------------------
+*/
+// Add Module 3 routes here...
+
+
+/*
+|==========================================================================
+| MODULE 4: Token Redemption, Validation & Reporting (YOUR MODULE)
+|==========================================================================
+*/
+
+// 4A. ManageTokenRedemption Views & Actions
+Route::prefix('module4')->group(function () {
+    // Student Role (Yellow Theme)
+    Route::get('/student/redemption/{studentId?}', [TokenRedemptionController::class, 'studentRedemption'])
+        ->name('student.redemption');
+
+    // PETAKOM Mart Vendor Role (Green Theme)
+    Route::get('/petakom/redemption', [TokenRedemptionController::class, 'petakomRedemption'])
+        ->name('petakom.redemption');
+    Route::post('/petakom/redemption/process', [TokenRedemptionController::class, 'processRedemption'])
+        ->name('petakom.process');
+    Route::get('/petakom/transactions', [TokenRedemptionController::class, 'petakomTransactions'])
+        ->name('petakom.transactions');
+
+    // TD HEPA & PETAKOM Advisor Role (Orange Theme)
+    Route::get('/tdhepa/logs', [TokenRedemptionController::class, 'tdhepaLogs'])
+        ->name('tdhepa.logs');
+
+    // Faculty Administrator Role (Navy Blue Theme)
+    Route::get('/admin/monitoring', [TokenRedemptionController::class, 'adminMonitoring'])
+        ->name('admin.monitoring');
+
+    // 4B. ReportView (Redemption* Views)
+    Route::get('/reports/redemption', [ReportController::class, 'redemptionReport'])
+        ->name('reports.redemption');
+    Route::get('/reports/redemption/export', [ReportController::class, 'redemptionExport'])
+        ->name('reports.redemption.export');
 });
