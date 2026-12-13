@@ -10,6 +10,11 @@ use App\Http\Controllers\ReportController;
 | Default Entry Point
 |--------------------------------------------------------------------------
 */
+/*
+|--------------------------------------------------------------------------
+| Default Entry Point
+|--------------------------------------------------------------------------
+*/
 Route::get('/', function () {
     return redirect()->route('petakom.redemption');
 });
