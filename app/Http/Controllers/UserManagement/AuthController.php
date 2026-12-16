@@ -40,8 +40,9 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');   // ignore any page they tried before logging in
 
-        return redirect()->intended($user->homeUrl());
+        return redirect($user->homeUrl());
     }
 
     public function logout(Request $request)
