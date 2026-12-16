@@ -26,6 +26,10 @@ class User extends Authenticatable
         'userPassword',
         'userEmail',
         'userPhoneNumber',
+        // Module 1: account activation
+        'matricNo',
+        'isActive',
+        'activationToken',
     ];
 
     /**
@@ -36,6 +40,7 @@ class User extends Authenticatable
     protected $hidden = [
         'userPassword',
         'remember_token',
+        'activationToken',
     ];
 
     /**
@@ -47,6 +52,7 @@ class User extends Authenticatable
     {
         return [
             'userPassword' => 'hashed',
+            'isActive'     => 'boolean',
         ];
     }
 
@@ -57,6 +63,20 @@ class User extends Authenticatable
     {
         return $this->userPassword;
     }
+
+    /**
+     * Where each role lands after login (Module 4 home pages).
+     */
+    public function homeUrl(): string
+{
+    return match ($this->role->roleName ?? null) {
+        'Student'      => route('student.redemption', $this->userId),
+        'PETAKOM Mart' => route('petakom.redemption'),
+        'TD HEPA'      => route('tdhepa.logs'),
+        'Admin'        => route('admin.monitoring'),
+        default        => route('login'),
+    };
+}
 
     // --- Eloquent Relationships from SDD ---
 

@@ -233,7 +233,7 @@
         @endif
 
         <!-- LOGIN FORM -->
-        <form method="POST" action="{{ route('login') }}">
+        <form method="POST" action="{{ route('login.submit') }}">
             @csrf
 
             <!-- EMAIL -->
@@ -283,7 +283,7 @@
                     <input type="checkbox" name="remember" value="1">
                     Remember me
                 </label>
-                <a href="#" class="forgot-password">Forgot Password?</a>
+                <a href="{{ route('activation.request') }}" class="forgot-password">Forgot Password?</a>
             </div>
 
             <button type="submit" class="login-button">Login to TrustAid</button>
@@ -299,7 +299,7 @@
                 <h4>Activate Your Account</h4>
                 <p>Received an activation email from TrustAid? Set your password to get started.</p>
             </div>
-            <a href="#" class="activate-button">Activate</a>
+            <a href="{{ route('activation.request') }}" class="activate-button">Activate</a>
         </div>
 
         <div class="back-home">
