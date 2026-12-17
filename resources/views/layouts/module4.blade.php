@@ -287,11 +287,14 @@
         </nav>
 
         <div class="mt-auto pt-3 border-top border-light border-opacity-25">
-            <a href="{{ route('petakom.redemption') }}" class="nav-link mb-0">
-                <i class="bi bi-box-arrow-left"></i> Logout
-            </a>
-        </div>
-    </aside>
+    <form method="POST" action="{{ route('logout') }}" class="m-0">
+        @csrf
+        <button type="submit" class="nav-link mb-0 w-100 text-start bg-transparent border-0">
+            <i class="bi bi-box-arrow-left"></i> Logout
+        </button>
+    </form>
+</div>
+</aside>
 
     <!-- Main Content Area -->
     <main class="main-wrapper">
