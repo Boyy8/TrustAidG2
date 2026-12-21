@@ -113,6 +113,10 @@ Route::prefix('module2')->middleware('auth')->group(function () {
         Route::get('/student/profile', [UserController::class, 'profileForm'])->name('module2.student.profile');
         Route::post('/student/profile', [UserController::class, 'updateProfile'])->name('module2.student.profile.update');
     });
+
+    Route::middleware('role:PETAKOM Advisor')->group(function () {
+        Route::get('/approved-list', [EligibilityApprovalController::class, 'approvedList'])->name('module2.approved.index');
+    });
 });
 
 /*

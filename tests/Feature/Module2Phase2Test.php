@@ -122,6 +122,6 @@ class Module2Phase2Test extends TestCase
 
         $this->actingAs($advisor)
             ->get(route('module2.criteria.index'))
-            ->assertRedirect(route('profile.edit'));
+            ->assertRedirect(route('module2.approved.index'));
     }
 }

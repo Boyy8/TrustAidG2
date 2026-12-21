@@ -315,4 +315,32 @@ class EligibilityApprovalController extends Controller
             return false;
         }
     }
+
+    public function approvedList(Request $request)
+    {
+        $semesters = Eligibility::where('eligibilityStatus', 'approved')
+            ->whereNotNull('semester')
+            ->distinct()
+            ->orderByDesc('semester')
+            ->pluck('semester');
+
+        $selectedSemester = $request->input('semester');
+
+        $query = Eligibility::with(['user', 'financial', 'verifier'])
+            ->where('eligibilityStatus', 'approved')
+            ->orderByDesc('verificationDate')
+            ->orderBy('eligibilityId');
+
+        if ($selectedSemester) {
+            $query->where('semester', $selectedSemester);
+        }
+
+        $approvedList = $query->get();
+
+        return view('EligibilityApproval.ApprovedListView', compact(
+            'semesters',
+            'selectedSemester',
+            'approvedList'
+        ));
+    }
 }

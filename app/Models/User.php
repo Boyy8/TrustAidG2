@@ -91,7 +91,7 @@ class User extends Authenticatable
         'PETAKOM Mart'    => route('petakom.redemption'),
         'TD HEPA'         => route('tdhepa.logs'),
         'Admin'           => route('admin.monitoring'),
-        'PETAKOM Advisor' => route('profile.edit'),
+        'PETAKOM Advisor' => route('module2.approved.index'),
         default           => route('login'),
     };
 }
