@@ -30,6 +30,14 @@ class User extends Authenticatable
         'matricNo',
         'isActive',
         'activationToken',
+        // Module 2: student details & profile
+        'fullName',
+        'cgpa',
+        'address',
+        'bankName',
+        'bankAccountNumber',
+        'mustChangePassword',
+        'profileCompletedAt',
     ];
 
     /**
@@ -41,6 +49,7 @@ class User extends Authenticatable
         'userPassword',
         'remember_token',
         'activationToken',
+        'bankAccountNumber',
     ];
 
     /**
@@ -51,8 +60,12 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'userPassword' => 'hashed',
-            'isActive'     => 'boolean',
+            'userPassword'       => 'hashed',
+            'isActive'           => 'boolean',
+            'cgpa'               => 'decimal:2',
+            'bankAccountNumber'  => 'encrypted',
+            'mustChangePassword' => 'boolean',
+            'profileCompletedAt' => 'datetime',
         ];
     }
 
@@ -70,11 +83,12 @@ class User extends Authenticatable
     public function homeUrl(): string
 {
     return match ($this->role->roleName ?? null) {
-        'Student'      => route('student.redemption', $this->userId),
-        'PETAKOM Mart' => route('petakom.redemption'),
-        'TD HEPA'      => route('tdhepa.logs'),
-        'Admin'        => route('admin.monitoring'),
-        default        => route('login'),
+        'Student'         => route('student.redemption', $this->userId),
+        'PETAKOM Mart'    => route('petakom.redemption'),
+        'TD HEPA'         => route('tdhepa.logs'),
+        'Admin'           => route('admin.monitoring'),
+        'PETAKOM Advisor' => route('profile.edit'),
+        default           => route('login'),
     };
 }
 
