@@ -5,7 +5,49 @@
 @section('header', 'Complete Personal, Contact & Bank Details')
 
 @section('content')
+    @php
+        $banks = [
+            'Maybank',
+            'CIMB Bank',
+            'Bank Islam',
+            'RHB Bank',
+            'Public Bank',
+            'Hong Leong Bank',
+            'AmBank',
+            'Bank Rakyat',
+            'BSN',
+            'Affin Bank',
+            'Alliance Bank',
+            'OCBC Bank',
+            'HSBC Bank',
+            'Standard Chartered',
+            'Agrobank',
+        ];
+        $selectedBank = old('bankName', $student->bankName);
+        if ($selectedBank && !in_array($selectedBank, $banks, true)) {
+            $banks[] = $selectedBank;
+        }
+        $isComplete = $student->profileCompletedAt !== null;
+    @endphp
+
     <div style="max-width: 720px;">
+        <div class="mb-3">
+            <div class="d-flex justify-content-between small fw-semibold mb-1">
+                <span class="text-success">Step 1: Change Password ✓</span>
+                <span class="{{ $isComplete ? 'text-success' : 'text-primary' }}">Step 2: Complete Profile {{ $isComplete ? '✓' : '' }}</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+                <div class="progress-bar {{ $isComplete ? 'bg-success' : 'bg-warning' }}" role="progressbar" style="width: {{ $isComplete ? 100 : 75 }}%;"></div>
+            </div>
+        </div>
+
+        @if($isComplete)
+            <div class="alert alert-success d-flex justify-content-between align-items-center">
+                <span><strong>Profile Complete!</strong> Your personal, contact, and bank details are saved.</span>
+                <a href="{{ route('student.redemption', $student->userId) }}" class="btn btn-sm btn-success">Go to Token Redemption &rarr;</a>
+            </div>
+        @endif
+
         @if($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
@@ -34,7 +76,12 @@
                     </div>
                     <div class="mb-3">
                         <label for="bankName" class="form-label">Bank Name</label>
-                        <input type="text" id="bankName" name="bankName" class="form-control" value="{{ old('bankName', $student->bankName) }}" required>
+                        <select id="bankName" name="bankName" class="form-select" required>
+                            <option value="">-- Select Bank --</option>
+                            @foreach($banks as $bank)
+                                <option value="{{ $bank }}" @selected($selectedBank === $bank)>{{ $bank }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label for="bankAccountNumber" class="form-label">Bank Account Number</label>
