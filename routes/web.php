@@ -10,6 +10,7 @@ use App\Http\Controllers\UserManagement\ProfileController;
 use App\Http\Controllers\UserManagement\UserManagementController;
 use App\Http\Controllers\UserManagement\Module1ReportController;
 use App\Http\Controllers\UserManagement\RegistrationController;
+use App\Http\Controllers\EligibilityApprovalController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\ReportController;
 
@@ -83,10 +84,16 @@ Route::prefix('module1')->middleware(['auth', 'role:Admin,TD HEPA'])->group(func
 
 /*
 |--------------------------------------------------------------------------
-| MODULE 2: Eligibility Identification & Approval (Assigned to Teammate)
+| MODULE 2: Eligibility Identification & Approval
 |--------------------------------------------------------------------------
 */
-// Add Module 2 routes here...
+Route::prefix('module2')->middleware('auth')->group(function () {
+    Route::middleware('role:TD HEPA')->group(function () {
+        Route::get('/criteria', [EligibilityApprovalController::class, 'criteriaIndex'])->name('module2.criteria.index');
+        Route::post('/criteria', [EligibilityApprovalController::class, 'criteriaStore'])->name('module2.criteria.store');
+        Route::post('/criteria/{criteriaId}/activate', [EligibilityApprovalController::class, 'criteriaActivate'])->name('module2.criteria.activate');
+    });
+});
 
 /*
 |--------------------------------------------------------------------------
