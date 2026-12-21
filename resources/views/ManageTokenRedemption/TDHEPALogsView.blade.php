@@ -43,7 +43,7 @@
 </div>
 
 <!-- Welfare Distribution Logs (SRS Fig 3.14) -->
-<div class="trust-card">
+<div class="trust-card trust-card-accent">
     <div class="trust-card-header">
         <span style="color: #F96302;"><i class="bi bi-list-check me-2"></i> Student Welfare Distribution Logs</span>
         <a href="{{ route('reports.redemption', ['role' => 'tdhepa']) }}" class="btn btn-role btn-sm">View Budget Wheel Chart</a>
@@ -61,7 +61,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($studentUsages as $index => $token)
+                @forelse($studentUsages as $index => $token)
                     <tr>
                         <td>{{ $index + 1 }}</td>
                         <td class="fw-semibold">{{ $token->user->userName }}</td>
@@ -70,7 +70,11 @@
                         <td class="fw-bold">RM {{ number_format($token->tokenValue - $token->tokenBalance, 2) }}</td>
                         <td class="fw-bold text-success">RM {{ number_format($token->tokenBalance, 2) }}</td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No student welfare distribution records found.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
