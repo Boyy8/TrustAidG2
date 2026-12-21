@@ -136,6 +136,24 @@
     @endpush
 @endif
 
+<!-- Step 4 Poster Requirement: Student Redemption Notifications -->
+<div class="trust-card mb-4">
+    <div class="trust-card-header">
+        <span><i class="bi bi-bell-fill me-2 text-warning"></i> Redemption Notifications</span>
+        <span class="badge bg-light text-dark border">{{ $notifications->count() }} Alerts</span>
+    </div>
+    <div class="list-group list-group-flush">
+        @forelse($notifications as $note)
+            <div class="list-group-item d-flex align-items-start gap-2 small py-3">
+                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                <div>{{ $note->reportInfo }}</div>
+            </div>
+        @empty
+            <div class="p-4 text-center text-muted small">No redemption notifications yet.</div>
+        @endforelse
+    </div>
+</div>
+
 <!-- Student Redemption History -->
 <div class="trust-card">
     <div class="trust-card-header">

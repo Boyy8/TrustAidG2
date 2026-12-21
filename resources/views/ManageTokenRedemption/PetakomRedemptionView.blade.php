@@ -49,6 +49,12 @@
                     <table class="table table-borderless table-sm mb-0">
                         <tr><td class="text-muted">Token ID</td><td>: <strong>#{{ $token->tokenId }}</strong></td></tr>
                         <tr><td class="text-muted">Student</td><td>: <strong>{{ $token->user->userName }}</strong></td></tr>
+                        @if(isset($eligibility) && $eligibility)
+                            <tr>
+                                <td class="text-muted">Eligibility</td>
+                                <td>: <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">{{ $eligibility->eligibilityStatus }}</span></td>
+                            </tr>
+                        @endif
                         <tr><td class="text-muted">Balance</td><td>: <strong class="text-success fs-6">RM {{ number_format($token->tokenBalance, 2) }}</strong></td></tr>
                         <tr><td class="text-muted">Expiry Date</td><td>: {{ \Carbon\Carbon::parse($token->expiryDate)->format('d/m/Y') }}</td></tr>
                         <tr><td class="text-muted">Allowed Items</td><td>: {{ $token->allocatedItem }}</td></tr>
