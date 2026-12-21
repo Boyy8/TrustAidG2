@@ -138,4 +138,31 @@ class Module2Phase4Test extends TestCase
             ->post(route('module2.approval.decide', $eligible->eligibilityId), ['decision' => 'approved'])
             ->assertRedirect(route('student.redemption', $student->userId));
     }
+
+    public function test_admin_can_bulk_approve_eligible_only_and_search_by_name_or_matric(): void
+    {
+        [$admin, $eligible, $ineligible] = $this->seedScreenedSemester();
+
+        $this->actingAs($admin)
+            ->get(route('module2.approval.index', ['search' => 'CB22001']))
+            ->assertOk()
+            ->assertSee('Ali bin Abu')
+            ->assertDontSee('Siti Aminah');
+
+        $this->actingAs($admin)
+            ->post(route('module2.approval.bulk-approve'), [
+                'semester' => '2026/2027-1',
+                'eligibility_ids' => [$eligible->eligibilityId, $ineligible->eligibilityId],
+            ])
+            ->assertRedirect(route('module2.approval.index', ['semester' => '2026/2027-1']));
+
+        $this->assertDatabaseHas('eligibilities', [
+            'eligibilityId' => $eligible->eligibilityId,
+            'eligibilityStatus' => 'approved',
+        ]);
+        $this->assertDatabaseHas('eligibilities', [
+            'eligibilityId' => $ineligible->eligibilityId,
+            'eligibilityStatus' => 'pending',
+        ]);
+    }
 }

@@ -129,15 +129,43 @@ class EligibilityApprovalController extends Controller
 
         $selectedSemester = $request->input('semester', $semesters->first());
         $selectedStatus = $request->input('status', 'pending');
+        $search = trim((string) $request->input('search', ''));
 
-        $query = Eligibility::with(['user', 'financial', 'criteria', 'verifier'])
+        $baseQuery = Eligibility::with(['user', 'financial', 'criteria', 'verifier'])
             ->orderBy('eligibilityId');
 
         if ($selectedSemester) {
-            $query->where('semester', $selectedSemester);
+            $baseQuery->where('semester', $selectedSemester);
         }
 
-        if ($selectedStatus && $selectedStatus !== 'all') {
+        if ($search !== '') {
+            $baseQuery->whereHas('user', function ($q) use ($search) {
+                $q->where('fullName', 'like', "%{$search}%")
+                    ->orWhere('userName', 'like', "%{$search}%")
+                    ->orWhere('matricNo', 'like', "%{$search}%");
+            });
+        }
+
+        $statusCounts = [
+            'all' => (clone $baseQuery)->count(),
+            'pending' => (clone $baseQuery)->where('eligibilityStatus', 'pending')->count(),
+            'approved' => (clone $baseQuery)->where('eligibilityStatus', 'approved')->count(),
+            'rejected' => (clone $baseQuery)->where('eligibilityStatus', 'rejected')->count(),
+            'failed_emails' => (clone $baseQuery)
+                ->where('eligibilityStatus', 'approved')
+                ->where('notificationStatus', 'failed')
+                ->count(),
+        ];
+
+        $pendingNotifyCount = (clone $baseQuery)
+            ->where('eligibilityStatus', 'approved')
+            ->where('notificationStatus', 'not_sent')
+            ->count();
+
+        $query = clone $baseQuery;
+        if ($selectedStatus === 'failed_emails') {
+            $query->where('eligibilityStatus', 'approved')->where('notificationStatus', 'failed');
+        } elseif ($selectedStatus && $selectedStatus !== 'all') {
             $query->where('eligibilityStatus', $selectedStatus);
         }
 
@@ -147,8 +175,32 @@ class EligibilityApprovalController extends Controller
             'semesters',
             'selectedSemester',
             'selectedStatus',
+            'search',
+            'statusCounts',
+            'pendingNotifyCount',
             'eligibilities'
         ));
+    }
+
+    public function bulkApprove(Request $request)
+    {
+        $validated = $request->validate([
+            'eligibility_ids' => ['required', 'array', 'min:1'],
+            'eligibility_ids.*' => ['integer'],
+        ]);
+
+        $updated = Eligibility::whereIn('eligibilityId', $validated['eligibility_ids'])
+            ->where('eligibilityStatus', 'pending')
+            ->where('screeningResult', 'eligible')
+            ->update([
+                'eligibilityStatus' => 'approved',
+                'verifiedBy' => Auth::id(),
+                'verificationDate' => now()->toDateString(),
+            ]);
+
+        return redirect()
+            ->route('module2.approval.index', array_filter(['semester' => $request->input('semester')]))
+            ->with('success', "{$updated} eligible student(s) approved.");
     }
 
     public function studentDetail(int $eligibilityId)
