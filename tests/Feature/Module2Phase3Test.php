@@ -166,4 +166,30 @@ class Module2Phase3Test extends TestCase
             ->post(route('module2.screening.run'))
             ->assertRedirect(route('student.redemption', $student->userId));
     }
+
+    public function test_missing_data_filter_shows_only_students_with_missing_data(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::findOrFail(5);
+        $tdHepa = User::findOrFail(4);
+
+        SelectionCriteria::create([
+            'semester' => '2026/2027-1',
+            'maxFamilyIncome' => 4850.00,
+            'minCgpa' => 2.50,
+            'zakatRule' => 'any',
+            'scholarshipRule' => 'any',
+            'ptptnRule' => 'any',
+            'createdBy' => $tdHepa->userId,
+            'isActive' => true,
+        ]);
+
+        Eligibility::runScreeningForActiveCriteria();
+
+        $this->actingAs($admin)
+            ->get(route('module2.screening.index', ['semester' => '2026/2027-1', 'missing_data' => 1]))
+            ->assertOk()
+            ->assertSee('Chong Wei')
+            ->assertDontSee('Ali bin Abu');
+    }
 }

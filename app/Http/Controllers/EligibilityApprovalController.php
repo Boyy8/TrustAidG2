@@ -83,16 +83,25 @@ class EligibilityApprovalController extends Controller
             ->pluck('semester');
 
         $selectedSemester = $request->input('semester', $activeCriteria?->semester ?? $semesters->first());
+        $selectedResult = $request->input('screeningResult', '');
+        $missingOnly = $request->boolean('missing_data');
 
-        $query = Eligibility::with(['user', 'financial', 'criteria'])
+        $baseQuery = Eligibility::with(['user', 'financial', 'criteria'])
             ->orderBy('eligibilityId');
 
         if ($selectedSemester) {
-            $query->where('semester', $selectedSemester);
+            $baseQuery->where('semester', $selectedSemester);
         }
 
-        if ($request->filled('screeningResult')) {
-            $query->where('screeningResult', $request->input('screeningResult'));
+        $missingDataCount = (clone $baseQuery)
+            ->where('screeningRemarks', 'like', '%Missing%')
+            ->count();
+
+        $query = clone $baseQuery;
+        if ($missingOnly) {
+            $query->where('screeningRemarks', 'like', '%Missing%');
+        } elseif ($selectedResult !== '') {
+            $query->where('screeningResult', $selectedResult);
         }
 
         $eligibilities = $query->get();
@@ -101,6 +110,9 @@ class EligibilityApprovalController extends Controller
             'activeCriteria',
             'semesters',
             'selectedSemester',
+            'selectedResult',
+            'missingOnly',
+            'missingDataCount',
             'eligibilities'
         ));
     }

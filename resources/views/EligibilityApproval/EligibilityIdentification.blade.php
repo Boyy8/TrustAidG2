@@ -5,11 +5,37 @@
 @section('header', 'Eligibility Identification (Auto Screening)')
 
 @section('content')
-    <div class="d-flex justify-content-end mb-3">
-        <form method="POST" action="{{ route('module2.screening.run') }}">
-            @csrf
-            <button type="submit" class="btn btn-role" @disabled(!$activeCriteria)>Run Auto Screening</button>
-        </form>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills">
+            <li class="nav-item">
+                <a class="nav-link {{ !$missingOnly && $selectedResult === '' ? 'active' : '' }}"
+                   href="{{ route('module2.screening.index', array_filter(['semester' => $selectedSemester])) }}">All</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ !$missingOnly && $selectedResult === 'eligible' ? 'active' : '' }}"
+                   href="{{ route('module2.screening.index', array_filter(['semester' => $selectedSemester, 'screeningResult' => 'eligible'])) }}">Eligible</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ !$missingOnly && $selectedResult === 'ineligible' ? 'active' : '' }}"
+                   href="{{ route('module2.screening.index', array_filter(['semester' => $selectedSemester, 'screeningResult' => 'ineligible'])) }}">Ineligible</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ $missingOnly ? 'active' : '' }}"
+                   href="{{ route('module2.screening.index', array_filter(['semester' => $selectedSemester, 'missing_data' => 1])) }}">
+                    Missing Data <span class="badge bg-light text-dark ms-1">{{ $missingDataCount }}</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="d-flex gap-2">
+            <form method="POST" action="{{ route('module2.screening.run') }}">
+                @csrf
+                <button type="submit" class="btn btn-role" @disabled(!$activeCriteria)>Run Auto Screening</button>
+            </form>
+            <a href="{{ route('module2.approval.index', array_filter(['semester' => $selectedSemester])) }}" class="btn btn-outline-primary">
+                Proceed to Approval &rarr;
+            </a>
+        </div>
     </div>
 
     <div class="card mb-4">
@@ -42,8 +68,8 @@
         <div class="col-md-4">
             <select name="screeningResult" class="form-select">
                 <option value="">All Results</option>
-                <option value="eligible" @selected(request('screeningResult') === 'eligible')>Eligible</option>
-                <option value="ineligible" @selected(request('screeningResult') === 'ineligible')>Ineligible</option>
+                <option value="eligible" @selected($selectedResult === 'eligible')>Eligible</option>
+                <option value="ineligible" @selected($selectedResult === 'ineligible')>Ineligible</option>
             </select>
         </div>
         <div class="col-md-4">
@@ -55,7 +81,7 @@
         <div class="col-md-4">
             <div class="card text-center">
                 <div class="card-body">
-                    <div class="text-muted">Total Screened</div>
+                    <div class="text-muted">Total Shown</div>
                     <div class="h4 mb-0">{{ $eligibilities->count() }}</div>
                 </div>
             </div>
@@ -89,11 +115,16 @@
                     <th>CGPA</th>
                     <th>Screening Result</th>
                     <th>Approval Status</th>
-                    <th>Remarks</th>
+                    <th>Checks &amp; Remarks</th>
                 </tr>
                 </thead>
                 <tbody>
                 @forelse($eligibilities as $row)
+                    @php
+                        $c = $row->criteria;
+                        $incOk = !$c || $c->maxFamilyIncome === null || ($row->financial && $row->financial->familyIncome !== null && (float)$row->financial->familyIncome <= (float)$c->maxFamilyIncome);
+                        $cgpaOk = !$c || $c->minCgpa === null || ($row->user && $row->user->cgpa !== null && (float)$row->user->cgpa >= (float)$c->minCgpa);
+                    @endphp
                     <tr>
                         <td>{{ $row->user->fullName ?? $row->user->userName ?? 'N/A' }}</td>
                         <td>{{ $row->user->matricNo ?? '-' }}</td>
@@ -105,11 +136,23 @@
                             </span>
                         </td>
                         <td><span class="badge bg-secondary">{{ ucfirst($row->eligibilityStatus) }}</span></td>
-                        <td>{{ $row->screeningRemarks }}</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                <span class="badge {{ $incOk ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                                    Income {{ $incOk ? '✓' : '✗' }}
+                                </span>
+                                <span class="badge {{ $cgpaOk ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                                    CGPA {{ $cgpaOk ? '✓' : '✗' }}
+                                </span>
+                            </div>
+                            <small class="text-muted">{{ $row->screeningRemarks }}</small>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted">No screening records found.</td>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No screening records found. Click <strong>Run Auto Screening</strong> above to screen students.
+                        </td>
                     </tr>
                 @endforelse
                 </tbody>
