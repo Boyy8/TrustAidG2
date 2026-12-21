@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Module 2 Reports | TrustAid</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
+@extends('layouts.module4')
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Module 2: Eligibility &amp; Approval Reports</h1>
+@section('title', 'Module 2 Reports | TrustAid')
+@section('role', auth()->user()?->role?->roleName === 'TD HEPA' ? 'tdhepa' : 'admin')
+@section('header', 'Module 2: Eligibility & Approval Reports')
 
+@section('content')
     <form method="GET" action="{{ route('module2.reports.index') }}" class="row g-3 mb-4">
         <div class="col-md-4">
             <select name="semester" class="form-select">
@@ -23,7 +15,7 @@
             </select>
         </div>
         <div class="col-md-4">
-            <button type="submit" class="btn btn-primary">Filter by Semester</button>
+            <button type="submit" class="btn btn-role">Filter by Semester</button>
         </div>
     </form>
 
@@ -179,8 +171,9 @@
             </div>
         </div>
     </div>
-</div>
+@endsection
 
+@push('scripts')
 <script>
     const ctx = document.getElementById('screeningDonutChart');
     if (ctx) {
@@ -200,5 +193,4 @@
         });
     }
 </script>
-</body>
-</html>
+@endpush

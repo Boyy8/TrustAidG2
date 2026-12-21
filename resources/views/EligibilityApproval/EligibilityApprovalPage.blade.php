@@ -1,32 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eligibility Approval | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
+@extends('layouts.module4')
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Eligibility Review &amp; Approval</h1>
+@section('title', 'Eligibility Approval | TrustAid Module 2')
+@section('role', 'admin')
+@section('header', 'Eligibility Review & Approval')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
         <form method="POST" action="{{ route('module2.approval.notify') }}">
             @csrf
             @if($selectedSemester)
                 <input type="hidden" name="semester" value="{{ $selectedSemester }}">
             @endif
-            <button type="submit" class="btn btn-primary">Confirm &amp; Notify Approved</button>
+            <button type="submit" class="btn btn-role">Confirm &amp; Notify Approved</button>
         </form>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
     @if($errors->any())
         <div class="alert alert-danger">
             <ul class="mb-0">
@@ -123,6 +111,4 @@
             </table>
         </div>
     </div>
-</div>
-</body>
-</html>
+@endsection

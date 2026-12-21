@@ -1,16 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Detail | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Student Eligibility Detail</h1>
+@extends('layouts.module4')
+
+@section('title', 'Student Detail | TrustAid Module 2')
+@section('role', 'admin')
+@section('header', 'Student Eligibility Detail')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
         <a href="{{ route('module2.approval.index', ['semester' => $eligibility->semester]) }}" class="btn btn-outline-secondary">Back to Approval List</a>
     </div>
 
@@ -64,7 +59,5 @@
         </div>
     </div>
 
-    <a href="{{ route('module2.approval.justification', $eligibility->eligibilityId) }}" class="btn btn-primary">Review / Enter Justification</a>
-</div>
-</body>
-</html>
+    <a href="{{ route('module2.approval.justification', $eligibility->eligibilityId) }}" class="btn btn-role">Review / Enter Justification</a>
+@endsection

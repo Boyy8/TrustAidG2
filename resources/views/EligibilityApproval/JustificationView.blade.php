@@ -1,16 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Justification | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Approval / Rejection Justification</h1>
+@extends('layouts.module4')
+
+@section('title', 'Justification | TrustAid Module 2')
+@section('role', 'admin')
+@section('header', 'Approval / Rejection Justification')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
         <a href="{{ route('module2.approval.index', ['semester' => $eligibility->semester]) }}" class="btn btn-outline-secondary">Back to Approval List</a>
     </div>
 
@@ -50,10 +45,8 @@
                     <label for="justification" class="form-label">Justification (required when rejecting or overriding an ineligible result)</label>
                     <textarea id="justification" name="justification" rows="4" class="form-control">{{ old('justification', $eligibility->justification) }}</textarea>
                 </div>
-                <button type="submit" class="btn btn-primary">Submit Decision</button>
+                <button type="submit" class="btn btn-role">Submit Decision</button>
             </form>
         </div>
     </div>
-</div>
-</body>
-</html>
+@endsection

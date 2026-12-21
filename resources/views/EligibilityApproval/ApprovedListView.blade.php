@@ -1,17 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Approved Students by Semester | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
+@extends('layouts.module4')
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Approved Students by Semester</h1>
+@section('title', 'Approved Students by Semester | TrustAid Module 2')
+@section('role', 'advisor')
+@section('header', 'Approved Students by Semester')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
         <span class="badge bg-success fs-6">Total Approved: {{ $approvedList->count() }}</span>
     </div>
 
@@ -25,7 +19,7 @@
             </select>
         </div>
         <div class="col-md-4">
-            <button type="submit" class="btn btn-primary">Filter</button>
+            <button type="submit" class="btn btn-role">Filter</button>
         </div>
     </form>
 
@@ -67,6 +61,4 @@
             </table>
         </div>
     </div>
-</div>
-</body>
-</html>
+@endsection

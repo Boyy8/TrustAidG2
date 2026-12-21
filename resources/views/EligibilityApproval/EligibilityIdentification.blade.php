@@ -1,29 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eligibility Identification & Screening | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
+@extends('layouts.module4')
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Eligibility Identification (Auto Screening)</h1>
+@section('title', 'Eligibility Identification & Screening | TrustAid Module 2')
+@section('role', 'admin')
+@section('header', 'Eligibility Identification (Auto Screening)')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
         <form method="POST" action="{{ route('module2.screening.run') }}">
             @csrf
-            <button type="submit" class="btn btn-primary" @disabled(!$activeCriteria)>Run Auto Screening</button>
+            <button type="submit" class="btn btn-role" @disabled(!$activeCriteria)>Run Auto Screening</button>
         </form>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
 
     <div class="card mb-4">
         <div class="card-header fw-semibold">Active Selection Criteria</div>
@@ -129,6 +116,4 @@
             </table>
         </div>
     </div>
-</div>
-</body>
-</html>
+@endsection

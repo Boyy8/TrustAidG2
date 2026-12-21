@@ -1,21 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Selection Criteria Setting | TrustAid Module 2</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-@include('EligibilityApproval._navbar')
+@extends('layouts.module4')
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Selection Criteria Setting</h1>
+@section('title', 'Selection Criteria Setting | TrustAid Module 2')
+@section('role', 'tdhepa')
+@section('header', 'Selection Criteria Setting')
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
+@section('content')
     @if($errors->any())
         <div class="alert alert-danger">
             <ul class="mb-0">
@@ -93,7 +82,7 @@
                         </div>
                     </div>
                     <div class="col-12">
-                        <button type="submit" class="btn btn-primary">Save Criteria</button>
+                        <button type="submit" class="btn btn-role">Save Criteria</button>
                     </div>
                 </div>
             </form>
@@ -154,6 +143,4 @@
             </table>
         </div>
     </div>
-</div>
-</body>
-</html>
+@endsection
