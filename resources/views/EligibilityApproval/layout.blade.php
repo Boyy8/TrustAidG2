@@ -126,6 +126,30 @@
             transition: all 0.2s ease;
         }
         .btn-role:hover { opacity: 0.92; transform: translateY(-1px); color: var(--btn-text); }
+        .card {
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            border-radius: 1rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 0.95rem 1.25rem;
+        }
+        .table thead th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+        }
+        .table tbody td {
+            padding: 0.8rem 1rem;
+            vertical-align: middle;
+        }
     </style>
 </head>
 @php

@@ -80,6 +80,12 @@ class Module2Phase7Test extends TestCase
             ->assertOk()
             ->assertDontSee('Ali bin Abu')
             ->assertDontSee('Siti Aminah');
+
+        $csv = $this->actingAs($advisor)
+            ->get(route('module2.approved.index', ['semester' => '2025/2026-2', 'export' => 'csv']))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=utf-8');
+        $this->assertStringContainsString('Ali bin Abu', $csv->streamedContent());
     }
 
     public function test_wrong_roles_cannot_access_petakom_advisor_approved_list(): void

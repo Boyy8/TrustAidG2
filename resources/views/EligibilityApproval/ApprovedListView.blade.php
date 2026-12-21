@@ -5,8 +5,11 @@
 @section('header', 'Approved Students by Semester')
 
 @section('content')
-    <div class="d-flex justify-content-end mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
         <span class="badge bg-success fs-6">Total Approved: {{ $approvedList->count() }}</span>
+        <a href="{{ route('module2.approved.index', array_filter(['semester' => $selectedSemester, 'export' => 'csv'])) }}" class="btn btn-outline-success btn-sm">
+            Download CSV
+        </a>
     </div>
 
     <form method="GET" action="{{ route('module2.approved.index') }}" class="row g-3 mb-4">

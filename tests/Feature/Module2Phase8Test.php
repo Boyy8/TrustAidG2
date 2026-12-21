@@ -88,6 +88,12 @@ class Module2Phase8Test extends TestCase
             ->assertOk()
             ->assertSee('Eligibility Screening Report (M2-07)')
             ->assertSee('Student Profile Update Report (M2-12)');
+
+        $csv = $this->actingAs($tdHepa)
+            ->get(route('module2.reports.index', ['semester' => '2026/2027-1', 'export' => 'csv']))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/csv; charset=utf-8');
+        $this->assertStringContainsString('M2-07 Screening', $csv->streamedContent());
     }
 
     public function test_wrong_roles_and_guests_cannot_access_module2_reports(): void

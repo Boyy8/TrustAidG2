@@ -401,6 +401,31 @@ class EligibilityApprovalController extends Controller
 
         $approvedList = $query->get();
 
+        if ($request->query('export') === 'csv') {
+            $filename = 'TrustAid_Approved_Students_' . date('Ymd_His') . '.csv';
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            ];
+
+            return response()->stream(function () use ($approvedList) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, ['No.', 'Student Name', 'Matric No', 'Email', 'Semester', 'Verified Date', 'Profile Completed']);
+                foreach ($approvedList as $index => $row) {
+                    fputcsv($file, [
+                        $index + 1,
+                        $row->user->fullName ?? $row->user->userName ?? 'N/A',
+                        $row->user->matricNo ?? '-',
+                        $row->user->userEmail ?? '-',
+                        $row->semester ?? '-',
+                        $row->verificationDate?->format('Y-m-d') ?? '-',
+                        $row->user && $row->user->profileCompletedAt ? 'Completed' : 'Incomplete',
+                    ]);
+                }
+                fclose($file);
+            }, 200, $headers);
+        }
+
         return view('EligibilityApproval.ApprovedListView', compact(
             'semesters',
             'selectedSemester',

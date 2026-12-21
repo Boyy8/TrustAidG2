@@ -5,19 +5,27 @@
 @section('header', 'Module 2: Eligibility & Approval Reports')
 
 @section('content')
-    <form method="GET" action="{{ route('module2.reports.index') }}" class="row g-3 mb-4">
-        <div class="col-md-4">
-            <select name="semester" class="form-select">
-                <option value="">All Semesters</option>
-                @foreach($semesters as $sem)
-                    <option value="{{ $sem }}" @selected($selectedSemester === $sem)>{{ $sem }}</option>
-                @endforeach
-            </select>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <form method="GET" action="{{ route('module2.reports.index') }}" class="row g-2 align-items-center flex-grow-1">
+            <div class="col-md-4">
+                <select name="semester" class="form-select">
+                    <option value="">All Semesters</option>
+                    @foreach($semesters as $sem)
+                        <option value="{{ $sem }}" @selected($selectedSemester === $sem)>{{ $sem }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-role">Filter by Semester</button>
+            </div>
+        </form>
+        <div class="d-flex gap-2">
+            <a href="{{ route('module2.reports.index', array_filter(['semester' => $selectedSemester, 'export' => 'csv'])) }}" class="btn btn-outline-success btn-sm">
+                Download CSV
+            </a>
+            <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">Print</button>
         </div>
-        <div class="col-md-4">
-            <button type="submit" class="btn btn-role">Filter by Semester</button>
-        </div>
-    </form>
+    </div>
 
     {{-- 1. M2-07 Eligibility Screening Report --}}
     <div class="card mb-4">

@@ -215,6 +215,53 @@ class ReportController extends Controller
         $profileCompletedPercent = $approvedTotal > 0 ? round(($profileCompletedCount / $approvedTotal) * 100, 1) : 0.0;
         $profileIncompletePercent = $approvedTotal > 0 ? round(($profileIncompleteCount / $approvedTotal) * 100, 1) : 0.0;
 
+        if ($request->query('export') === 'csv') {
+            $filename = 'TrustAid_Module2_Reports_' . date('Ymd_His') . '.csv';
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            ];
+
+            return response()->stream(function () use (
+                $selectedSemester,
+                $screeningTotal,
+                $eligibleCount,
+                $ineligibleCount,
+                $eligiblePercent,
+                $ineligiblePercent,
+                $approvedStudents,
+                $rejectedStudents,
+                $pendingStudents,
+                $grandTotalApproved,
+                $approvedTotal,
+                $sentCount,
+                $failedCount,
+                $notSentCount,
+                $deliveryPercent,
+                $profileCompletedCount,
+                $profileIncompleteCount,
+                $profileCompletedPercent,
+                $profileIncompletePercent
+            ) {
+                $file = fopen('php://output', 'w');
+                fputcsv($file, ['Report', 'Metric', 'Value']);
+                fputcsv($file, ['Filter', 'Semester', $selectedSemester ?: 'All Semesters']);
+                fputcsv($file, ['M2-07 Screening', 'Total Screened', $screeningTotal]);
+                fputcsv($file, ['M2-07 Screening', 'Eligible', "{$eligibleCount} ({$eligiblePercent}%)"]);
+                fputcsv($file, ['M2-07 Screening', 'Ineligible', "{$ineligibleCount} ({$ineligiblePercent}%)"]);
+                fputcsv($file, ['M2-08 Approval', 'Approved', $approvedStudents->count()]);
+                fputcsv($file, ['M2-08 Approval', 'Rejected', $rejectedStudents->count()]);
+                fputcsv($file, ['M2-08 Approval', 'Pending', $pendingStudents->count()]);
+                fputcsv($file, ['M2-09 Approved by Semester', 'Grand Total Approved', $grandTotalApproved]);
+                fputcsv($file, ['M2-11 Notification', 'Approved Total', $approvedTotal]);
+                fputcsv($file, ['M2-11 Notification', 'Sent / Failed / Not Sent', "{$sentCount} / {$failedCount} / {$notSentCount}"]);
+                fputcsv($file, ['M2-11 Notification', 'Delivery Rate', "{$deliveryPercent}%"]);
+                fputcsv($file, ['M2-12 Profile Update', 'Completed', "{$profileCompletedCount} ({$profileCompletedPercent}%)"]);
+                fputcsv($file, ['M2-12 Profile Update', 'Incomplete', "{$profileIncompleteCount} ({$profileIncompletePercent}%)"]);
+                fclose($file);
+            }, 200, $headers);
+        }
+
         return view('EligibilityApproval.ReportView', compact(
             'semesters',
             'selectedSemester',
