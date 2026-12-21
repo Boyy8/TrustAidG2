@@ -33,7 +33,7 @@
         </div>
     </div>
 
-    <div class="card mb-4">
+    <div class="card mb-4" id="criteriaFormCard">
         <div class="card-header fw-semibold">Set New Selection Criteria</div>
         <div class="card-body">
             <form method="POST" action="{{ route('module2.criteria.store') }}">
@@ -44,11 +44,23 @@
                         <input type="text" id="semester" name="semester" class="form-control" value="{{ old('semester', '2026/2027-1') }}" required>
                     </div>
                     <div class="col-md-4">
-                        <label for="maxFamilyIncome" class="form-label">Maximum Family Income (RM, leave blank to switch off)</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="maxFamilyIncome" class="form-label mb-0">Max Family Income (RM)</label>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="toggleIncome" checked>
+                                <label class="form-check-label small" for="toggleIncome">Enabled</label>
+                            </div>
+                        </div>
                         <input type="number" step="0.01" min="0" id="maxFamilyIncome" name="maxFamilyIncome" class="form-control" value="{{ old('maxFamilyIncome', '4850.00') }}">
                     </div>
                     <div class="col-md-4">
-                        <label for="minCgpa" class="form-label">Minimum CGPA (leave blank to switch off)</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="minCgpa" class="form-label mb-0">Minimum CGPA</label>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" id="toggleCgpa" checked>
+                                <label class="form-check-label small" for="toggleCgpa">Enabled</label>
+                            </div>
+                        </div>
                         <input type="number" step="0.01" min="0" max="4" id="minCgpa" name="minCgpa" class="form-control" value="{{ old('minCgpa', '2.50') }}">
                     </div>
                     <div class="col-md-4">
@@ -104,7 +116,7 @@
                     <th>PTPTN</th>
                     <th>Created By</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -125,7 +137,16 @@
                                 <span class="badge bg-secondary">Inactive</span>
                             @endif
                         </td>
-                        <td>
+                        <td class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary reuse-criteria-btn"
+                                    data-semester="{{ $item->semester }}"
+                                    data-income="{{ $item->maxFamilyIncome ?? '' }}"
+                                    data-cgpa="{{ $item->minCgpa ?? '' }}"
+                                    data-zakat="{{ $item->zakatRule }}"
+                                    data-scholarship="{{ $item->scholarshipRule }}"
+                                    data-ptptn="{{ $item->ptptnRule }}">
+                                Reuse
+                            </button>
                             @if(!$item->isActive)
                                 <form method="POST" action="{{ route('module2.criteria.activate', $item->criteriaId) }}">
                                     @csrf
@@ -144,3 +165,47 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    function bindToggle(toggleId, inputId) {
+        const toggle = document.getElementById(toggleId);
+        const input = document.getElementById(inputId);
+        if (!toggle || !input) return;
+
+        toggle.addEventListener('change', () => {
+            input.disabled = !toggle.checked;
+            if (!toggle.checked) {
+                input.value = '';
+            }
+        });
+    }
+
+    bindToggle('toggleIncome', 'maxFamilyIncome');
+    bindToggle('toggleCgpa', 'minCgpa');
+
+    document.querySelectorAll('.reuse-criteria-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('semester').value = btn.dataset.semester || '';
+
+            const incToggle = document.getElementById('toggleIncome');
+            const incInput = document.getElementById('maxFamilyIncome');
+            incToggle.checked = btn.dataset.income !== '';
+            incInput.disabled = !incToggle.checked;
+            incInput.value = btn.dataset.income;
+
+            const cgpaToggle = document.getElementById('toggleCgpa');
+            const cgpaInput = document.getElementById('minCgpa');
+            cgpaToggle.checked = btn.dataset.cgpa !== '';
+            cgpaInput.disabled = !cgpaToggle.checked;
+            cgpaInput.value = btn.dataset.cgpa;
+
+            document.getElementById('zakatRule').value = btn.dataset.zakat;
+            document.getElementById('scholarshipRule').value = btn.dataset.scholarship;
+            document.getElementById('ptptnRule').value = btn.dataset.ptptn;
+
+            document.getElementById('criteriaFormCard')?.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+</script>
+@endpush
