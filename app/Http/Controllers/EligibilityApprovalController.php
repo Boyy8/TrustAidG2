@@ -116,4 +116,122 @@ class EligibilityApprovalController extends Controller
             ->route('module2.screening.index', ['semester' => $result['semester']])
             ->with('success', $result['message']);
     }
+
+    public function approvalIndex(Request $request)
+    {
+        $semesters = Eligibility::whereNotNull('semester')
+            ->distinct()
+            ->orderByDesc('semester')
+            ->pluck('semester');
+
+        $selectedSemester = $request->input('semester', $semesters->first());
+        $selectedStatus = $request->input('status', 'pending');
+
+        $query = Eligibility::with(['user', 'financial', 'criteria', 'verifier'])
+            ->orderBy('eligibilityId');
+
+        if ($selectedSemester) {
+            $query->where('semester', $selectedSemester);
+        }
+
+        if ($selectedStatus && $selectedStatus !== 'all') {
+            $query->where('eligibilityStatus', $selectedStatus);
+        }
+
+        $eligibilities = $query->get();
+
+        return view('EligibilityApproval.EligibilityApprovalPage', compact(
+            'semesters',
+            'selectedSemester',
+            'selectedStatus',
+            'eligibilities'
+        ));
+    }
+
+    public function studentDetail(int $eligibilityId)
+    {
+        $eligibility = Eligibility::with(['user', 'financial', 'criteria', 'verifier'])
+            ->findOrFail($eligibilityId);
+
+        $checks = [];
+        $criteria = $eligibility->criteria;
+        $student = $eligibility->user;
+        $financial = $eligibility->financial;
+
+        if ($criteria && $student) {
+            $checks[] = [
+                'label' => 'Family Income',
+                'rule' => $criteria->maxFamilyIncome !== null ? '<= RM ' . number_format((float) $criteria->maxFamilyIncome, 2) : 'Off',
+                'actual' => $financial && $financial->familyIncome !== null ? 'RM ' . number_format((float) $financial->familyIncome, 2) : 'Missing',
+                'passed' => $criteria->maxFamilyIncome === null || ($financial && $financial->familyIncome !== null && (float) $financial->familyIncome <= (float) $criteria->maxFamilyIncome),
+            ];
+            $checks[] = [
+                'label' => 'CGPA',
+                'rule' => $criteria->minCgpa !== null ? '>= ' . number_format((float) $criteria->minCgpa, 2) : 'Off',
+                'actual' => $student->cgpa !== null ? number_format((float) $student->cgpa, 2) : 'Missing',
+                'passed' => $criteria->minCgpa === null || ($student->cgpa !== null && (float) $student->cgpa >= (float) $criteria->minCgpa),
+            ];
+            foreach ([
+                ['label' => 'Zakat', 'rule' => $criteria->zakatRule, 'field' => 'zakatStatus'],
+                ['label' => 'Scholarship', 'rule' => $criteria->scholarshipRule, 'field' => 'scholarshipStatus'],
+                ['label' => 'PTPTN', 'rule' => $criteria->ptptnRule, 'field' => 'ptptnStatus'],
+            ] as $item) {
+                $val = (bool) ($financial?->{$item['field']} ?? false);
+                $passed = $item['rule'] === 'any'
+                    || ($item['rule'] === 'required' && $val)
+                    || ($item['rule'] === 'excluded' && ! $val);
+                $checks[] = [
+                    'label' => $item['label'],
+                    'rule' => ucfirst($item['rule']),
+                    'actual' => $val ? 'Yes' : 'No',
+                    'passed' => $passed,
+                ];
+            }
+        }
+
+        return view('EligibilityApproval.StudentDetailView', compact('eligibility', 'checks'));
+    }
+
+    public function justificationForm(int $eligibilityId)
+    {
+        $eligibility = Eligibility::with(['user', 'financial', 'criteria', 'verifier'])
+            ->findOrFail($eligibilityId);
+
+        return view('EligibilityApproval.JustificationView', compact('eligibility'));
+    }
+
+    public function decide(Request $request, int $eligibilityId)
+    {
+        $eligibility = Eligibility::findOrFail($eligibilityId);
+
+        $validated = $request->validate([
+            'decision' => ['required', 'in:approved,rejected'],
+            'justification' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $decision = $validated['decision'];
+        $justification = trim((string) ($validated['justification'] ?? ''));
+        $isOverride = $decision === 'approved' && $eligibility->screeningResult === 'ineligible';
+
+        if (($decision === 'rejected' || $isOverride) && $justification === '') {
+            return back()
+                ->withErrors([
+                    'justification' => $decision === 'rejected'
+                        ? 'Justification is required when rejecting a student.'
+                        : 'Justification is required when overriding an ineligible screening result.',
+                ])
+                ->withInput();
+        }
+
+        $eligibility->update([
+            'eligibilityStatus' => $decision,
+            'verifiedBy' => Auth::id(),
+            'verificationDate' => now()->toDateString(),
+            'justification' => $justification !== '' ? $justification : null,
+        ]);
+
+        return redirect()
+            ->route('module2.approval.index', ['semester' => $eligibility->semester])
+            ->with('success', "Student eligibility marked as {$decision}.");
+    }
 }

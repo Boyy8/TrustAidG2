@@ -97,6 +97,11 @@ Route::prefix('module2')->middleware('auth')->group(function () {
     Route::middleware('role:Admin')->group(function () {
         Route::get('/screening', [EligibilityApprovalController::class, 'screeningIndex'])->name('module2.screening.index');
         Route::post('/screening/run', [EligibilityApprovalController::class, 'runScreening'])->name('module2.screening.run');
+
+        Route::get('/approval', [EligibilityApprovalController::class, 'approvalIndex'])->name('module2.approval.index');
+        Route::get('/approval/{eligibilityId}/student', [EligibilityApprovalController::class, 'studentDetail'])->name('module2.approval.student');
+        Route::get('/approval/{eligibilityId}/justification', [EligibilityApprovalController::class, 'justificationForm'])->name('module2.approval.justification');
+        Route::post('/approval/{eligibilityId}/decide', [EligibilityApprovalController::class, 'decide'])->name('module2.approval.decide');
     });
 });
 
