@@ -7,18 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-expand-lg" style="background-color: #F5F500;">
-    <div class="container">
-        <span class="navbar-brand fw-bold text-dark">TrustAid | Student Portal</span>
-        <div class="d-flex align-items-center gap-3">
-            <span class="text-dark">{{ $student->userName }}</span>
-            <form method="POST" action="{{ route('logout') }}" class="m-0">
-                @csrf
-                <button type="submit" class="btn btn-sm btn-outline-dark">Logout</button>
-            </form>
-        </div>
-    </div>
-</nav>
+@include('EligibilityApproval._navbar')
 
 <div class="container py-4" style="max-width: 600px;">
     <h1 class="h3 mb-3">Change Password</h1>
