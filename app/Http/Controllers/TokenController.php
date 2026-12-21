@@ -190,7 +190,7 @@ class TokenController extends Controller
         $tokens = Token::with('user')->orderBy('creationDate', 'desc')->get();
         $auditLogs = Report::with(['user', 'transactionLog'])->orderBy('reportId', 'desc')->get();
 
-        return view('ManageTokenRedemption.AdminmonitoringView', compact(
+        return view('ManageTokenRedemption.AdminMonitoringView', compact(
             'tokens',
             'auditLogs'
         ));
