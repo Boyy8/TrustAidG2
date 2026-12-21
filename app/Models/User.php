@@ -82,6 +82,10 @@ class User extends Authenticatable
      */
     public function homeUrl(): string
 {
+    if (($this->role->roleName ?? null) === 'Student' && $this->mustChangePassword) {
+        return route('module2.student.password');
+    }
+
     return match ($this->role->roleName ?? null) {
         'Student'         => route('student.redemption', $this->userId),
         'PETAKOM Mart'    => route('petakom.redemption'),
@@ -91,6 +95,21 @@ class User extends Authenticatable
         default           => route('login'),
     };
 }
+
+    public function maskedBankAccountNumber(): ?string
+    {
+        $account = $this->bankAccountNumber;
+        if ($account === null || $account === '') {
+            return null;
+        }
+
+        $len = strlen($account);
+        if ($len <= 4) {
+            return str_repeat('*', $len);
+        }
+
+        return str_repeat('*', $len - 4) . substr($account, -4);
+    }
 
     // --- Eloquent Relationships from SDD ---
 

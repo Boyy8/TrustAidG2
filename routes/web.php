@@ -13,6 +13,7 @@ use App\Http\Controllers\UserManagement\RegistrationController;
 use App\Http\Controllers\EligibilityApprovalController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,6 +105,13 @@ Route::prefix('module2')->middleware('auth')->group(function () {
         Route::post('/approval/{eligibilityId}/decide', [EligibilityApprovalController::class, 'decide'])->name('module2.approval.decide');
         Route::post('/approval/notify', [EligibilityApprovalController::class, 'confirmAndNotify'])->name('module2.approval.notify');
         Route::post('/approval/{eligibilityId}/resend', [EligibilityApprovalController::class, 'resendNotification'])->name('module2.approval.resend');
+    });
+
+    Route::middleware('role:Student')->group(function () {
+        Route::get('/student/change-password', [UserController::class, 'changePasswordForm'])->name('module2.student.password');
+        Route::post('/student/change-password', [UserController::class, 'updatePassword'])->name('module2.student.password.update');
+        Route::get('/student/profile', [UserController::class, 'profileForm'])->name('module2.student.profile');
+        Route::post('/student/profile', [UserController::class, 'updateProfile'])->name('module2.student.profile.update');
     });
 });
 
