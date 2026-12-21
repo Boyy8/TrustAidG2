@@ -22,10 +22,22 @@
 </nav>
 
 <div class="container py-4">
-    <h1 class="h3 mb-4">Eligibility Review &amp; Approval</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Eligibility Review &amp; Approval</h1>
+        <form method="POST" action="{{ route('module2.approval.notify') }}">
+            @csrf
+            @if($selectedSemester)
+                <input type="hidden" name="semester" value="{{ $selectedSemester }}">
+            @endif
+            <button type="submit" class="btn btn-primary">Confirm &amp; Notify Approved</button>
+        </form>
+    </div>
 
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
     @if($errors->any())
         <div class="alert alert-danger">
@@ -68,6 +80,7 @@
                     <th>Semester</th>
                     <th>Screening Result</th>
                     <th>Approval Status</th>
+                    <th>Notification</th>
                     <th>Justification</th>
                     <th>Actions</th>
                 </tr>
@@ -87,6 +100,11 @@
                                 {{ ucfirst($row->eligibilityStatus) }}
                             </span>
                         </td>
+                        <td>
+                            <span class="badge {{ $row->notificationStatus === 'sent' ? 'bg-success' : ($row->notificationStatus === 'failed' ? 'bg-danger' : 'bg-secondary') }}">
+                                {{ ucfirst(str_replace('_', ' ', $row->notificationStatus)) }}
+                            </span>
+                        </td>
                         <td>{{ $row->justification ?? '-' }}</td>
                         <td class="d-flex gap-2">
                             <a href="{{ route('module2.approval.student', $row->eligibilityId) }}" class="btn btn-sm btn-outline-info">Details</a>
@@ -97,6 +115,12 @@
                                     <button type="submit" class="btn btn-sm btn-success">Approve</button>
                                 </form>
                             @endif
+                            @if($row->eligibilityStatus === 'approved' && $row->notificationStatus === 'failed')
+                                <form method="POST" action="{{ route('module2.approval.resend', $row->eligibilityId) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-warning">Resend</button>
+                                </form>
+                            @endif
                             <a href="{{ route('module2.approval.justification', $row->eligibilityId) }}" class="btn btn-sm btn-outline-primary">
                                 {{ $row->eligibilityStatus === 'pending' ? 'Review / Reject' : 'Justification' }}
                             </a>
@@ -104,7 +128,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted">No records found.</td>
+                        <td colspan="7" class="text-center text-muted">No records found.</td>
                     </tr>
                 @endforelse
                 </tbody>

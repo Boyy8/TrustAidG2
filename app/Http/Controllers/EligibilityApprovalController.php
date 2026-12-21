@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EligibilityApprovedMail;
 use App\Models\Eligibility;
 use App\Models\SelectionCriteria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class EligibilityApprovalController extends Controller
 {
@@ -233,5 +236,83 @@ class EligibilityApprovalController extends Controller
         return redirect()
             ->route('module2.approval.index', ['semester' => $eligibility->semester])
             ->with('success', "Student eligibility marked as {$decision}.");
+    }
+
+    public function confirmAndNotify(Request $request)
+    {
+        $query = Eligibility::with('user')
+            ->where('eligibilityStatus', 'approved')
+            ->where('notificationStatus', 'not_sent');
+
+        if ($request->filled('semester')) {
+            $query->where('semester', $request->input('semester'));
+        }
+
+        $targets = $query->get();
+        $sent = 0;
+        $failed = 0;
+
+        foreach ($targets as $eligibility) {
+            if ($this->sendApprovalEmail($eligibility)) {
+                $sent++;
+            } else {
+                $failed++;
+            }
+        }
+
+        $message = "Notification run finished: {$sent} sent, {$failed} failed.";
+
+        return redirect()
+            ->route('module2.approval.index', array_filter(['semester' => $request->input('semester')]))
+            ->with($failed > 0 ? 'error' : 'success', $message);
+    }
+
+    public function resendNotification(int $eligibilityId)
+    {
+        $eligibility = Eligibility::with('user')->findOrFail($eligibilityId);
+
+        if ($eligibility->eligibilityStatus !== 'approved' || $eligibility->notificationStatus !== 'failed') {
+            return redirect()
+                ->route('module2.approval.index', ['semester' => $eligibility->semester])
+                ->with('error', 'Resend is only allowed for approved students whose previous notification failed.');
+        }
+
+        $ok = $this->sendApprovalEmail($eligibility);
+
+        return redirect()
+            ->route('module2.approval.index', ['semester' => $eligibility->semester])
+            ->with($ok ? 'success' : 'error', $ok ? 'Notification resent successfully.' : 'Resend failed.');
+    }
+
+    private function sendApprovalEmail(Eligibility $eligibility): bool
+    {
+        $student = $eligibility->user;
+        $temporaryPassword = Str::random(12);
+
+        $student->update([
+            'userPassword' => $temporaryPassword,
+            'mustChangePassword' => true,
+            'isActive' => true,
+        ]);
+
+        try {
+            Mail::to($student->userEmail)->send(
+                new EligibilityApprovedMail($student, $temporaryPassword, $eligibility->semester)
+            );
+
+            $eligibility->update([
+                'notificationStatus' => 'sent',
+                'notificationDate' => now()->toDateString(),
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            $eligibility->update([
+                'notificationStatus' => 'failed',
+                'notificationDate' => now()->toDateString(),
+            ]);
+
+            return false;
+        }
     }
 }

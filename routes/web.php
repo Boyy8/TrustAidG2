@@ -102,6 +102,8 @@ Route::prefix('module2')->middleware('auth')->group(function () {
         Route::get('/approval/{eligibilityId}/student', [EligibilityApprovalController::class, 'studentDetail'])->name('module2.approval.student');
         Route::get('/approval/{eligibilityId}/justification', [EligibilityApprovalController::class, 'justificationForm'])->name('module2.approval.justification');
         Route::post('/approval/{eligibilityId}/decide', [EligibilityApprovalController::class, 'decide'])->name('module2.approval.decide');
+        Route::post('/approval/notify', [EligibilityApprovalController::class, 'confirmAndNotify'])->name('module2.approval.notify');
+        Route::post('/approval/{eligibilityId}/resend', [EligibilityApprovalController::class, 'resendNotification'])->name('module2.approval.resend');
     });
 });
 
