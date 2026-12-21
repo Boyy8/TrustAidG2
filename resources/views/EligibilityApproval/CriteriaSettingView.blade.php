@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('EligibilityApproval.layout')
 
 @section('title', 'Selection Criteria Setting | TrustAid Module 2')
 @section('role', 'tdhepa')

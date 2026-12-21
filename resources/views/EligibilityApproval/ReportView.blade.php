@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('EligibilityApproval.layout')
 
 @section('title', 'Module 2 Reports | TrustAid')
 @section('role', auth()->user()?->role?->roleName === 'TD HEPA' ? 'tdhepa' : 'admin')
