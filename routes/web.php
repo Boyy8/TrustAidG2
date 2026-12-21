@@ -93,6 +93,11 @@ Route::prefix('module2')->middleware('auth')->group(function () {
         Route::post('/criteria', [EligibilityApprovalController::class, 'criteriaStore'])->name('module2.criteria.store');
         Route::post('/criteria/{criteriaId}/activate', [EligibilityApprovalController::class, 'criteriaActivate'])->name('module2.criteria.activate');
     });
+
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/screening', [EligibilityApprovalController::class, 'screeningIndex'])->name('module2.screening.index');
+        Route::post('/screening/run', [EligibilityApprovalController::class, 'runScreening'])->name('module2.screening.run');
+    });
 });
 
 /*

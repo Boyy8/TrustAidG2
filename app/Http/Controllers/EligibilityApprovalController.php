@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Eligibility;
 use App\Models\SelectionCriteria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,5 +66,54 @@ class EligibilityApprovalController extends Controller
         return redirect()
             ->route('module2.criteria.index')
             ->with('success', "Criteria for {$criteria->semester} is now active.");
+    }
+
+    public function screeningIndex(Request $request)
+    {
+        $activeCriteria = SelectionCriteria::where('isActive', true)
+            ->orderByDesc('criteriaId')
+            ->first();
+
+        $semesters = Eligibility::whereNotNull('semester')
+            ->distinct()
+            ->orderByDesc('semester')
+            ->pluck('semester');
+
+        $selectedSemester = $request->input('semester', $activeCriteria?->semester ?? $semesters->first());
+
+        $query = Eligibility::with(['user', 'financial', 'criteria'])
+            ->orderBy('eligibilityId');
+
+        if ($selectedSemester) {
+            $query->where('semester', $selectedSemester);
+        }
+
+        if ($request->filled('screeningResult')) {
+            $query->where('screeningResult', $request->input('screeningResult'));
+        }
+
+        $eligibilities = $query->get();
+
+        return view('EligibilityApproval.EligibilityIdentification', compact(
+            'activeCriteria',
+            'semesters',
+            'selectedSemester',
+            'eligibilities'
+        ));
+    }
+
+    public function runScreening()
+    {
+        $result = Eligibility::runScreeningForActiveCriteria();
+
+        if (! $result['ok']) {
+            return redirect()
+                ->route('module2.screening.index')
+                ->with('error', $result['message']);
+        }
+
+        return redirect()
+            ->route('module2.screening.index', ['semester' => $result['semester']])
+            ->with('success', $result['message']);
     }
 }
