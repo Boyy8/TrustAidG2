@@ -95,17 +95,17 @@
         </div>
     </div>
 
-    <!-- Token Barcode Modal (SRS Fig 3.7) -->
+        <!-- Token QR Modal -->
     <div class="modal fade" id="barcodeModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4">
-                <h5 class="fw-bold mb-1">DIGITAL TOKEN BARCODE</h5>
-                <p class="text-muted small mb-3">Present this barcode at the PETAKOM Mart counter</p>
-                <div class="my-2 py-4 px-3 border rounded-4 bg-light">
-                    <div style="font-family: 'Courier New', monospace; font-size: 2.3rem; letter-spacing: 3px; font-weight: 900;">
-                        ||||| |||| ||| ||||| || ||||
+                <h5 class="fw-bold mb-1">DIGITAL TOKEN QR CODE</h5>
+                <p class="text-muted small mb-3">Present this QR code at the PETAKOM Mart counter</p>
+                <div class="my-2 py-4 px-3 border rounded-4 bg-light d-flex flex-column align-items-center">
+                    <div id="studentQrCode" class="p-2 bg-white rounded-3 shadow-sm"></div>
+                    <div class="fw-bold mt-3">
+                        {{ $student->matricNo ? 'MATRIC NO: ' . $student->matricNo : 'TOKEN ID: #' . $activeToken->tokenId }}
                     </div>
-                    <div class="fw-bold mt-2">TOKEN ID: #{{ $activeToken->tokenId }}</div>
                 </div>
                 <div class="mt-3">
                     <button type="button" class="btn btn-role px-5" data-bs-dismiss="modal">Close</button>
@@ -115,6 +115,7 @@
     </div>
 
     @push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
         new Chart(document.getElementById('studentSpendingWheel'), {
             type: 'doughnut',
@@ -131,6 +132,14 @@
                 cutout: '72%',
                 plugins: { legend: { display: false } }
             }
+        });
+
+        new QRCode(document.getElementById("studentQrCode"), {
+            text: "{{ $student->matricNo ?? $activeToken->tokenId }}",
+            width: 180,
+            height: 180,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff"
         });
     </script>
     @endpush

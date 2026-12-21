@@ -53,44 +53,41 @@ class TokenController extends Controller
      * 2. PetakomRedemptionView: Real-time token lookup & eligibility verification
      * at PETAKOM Mart before processing redemption.
      */
-    public function petakomRedemptionView(Request $request)
-    {
-        $token = null;
-        $eligibility = null;
-        $validationError = null;
+   public function petakomRedemptionView(Request $request)
+{
+    $token = null;
+    $eligibility = null;
+    $validationError = null;
+    $products = Product::all();
 
-        if ($request->filled('tokenId')) {
-            $token = Token::with('user')->where('tokenId', $request->tokenId)->first();
+    if ($request->filled('tokenId')) {
+        $search = trim($request->tokenId);
 
-            if (!$token) {
-                $validationError = "Token ID #{$request->tokenId} does not exist in TrustAid.";
-            } else {
-                $eligibility = $token->user->eligibilities()
-                    ->latest('verificationDate')
-                    ->first();
+        // Search by student matricNo first, fallback to numeric tokenId
+        $token = Token::with('user')
+            ->whereHas('user', function ($q) use ($search) {
+                $q->where('matricNo', $search);
+            })
+            ->latest('tokenId')
+            ->first();
 
-                if (!$eligibility || $eligibility->eligibilityStatus !== 'Approved') {
-                    $validationError = "Verification Failed: Student eligibility is not approved.";
-                } elseif (Carbon::parse($token->expiryDate)->isPast() || $token->tokenStatus === 'Expired') {
-                    if ($token->tokenStatus !== 'Expired') {
-                        $token->update(['tokenStatus' => 'Expired']);
-                    }
-                    $validationError = "Verification Failed: Token #{$token->tokenId} has expired.";
-                } elseif ($token->tokenStatus === 'Used' || $token->tokenBalance <= 0) {
-                    $validationError = "Verification Failed: Token #{$token->tokenId} has already been fully used.";
-                }
-            }
+        if (!$token && is_numeric($search)) {
+            $token = Token::with('user')->find($search);
         }
 
-        $products = Product::all();
-
-        return view('ManageTokenRedemption.PetakomRedemptionView', compact(
-            'token',
-            'eligibility',
-            'products',
-            'validationError'
-        ));
+        if (!$token) {
+            $validationError = 'Invalid QR code / Matric No. No matching token found.';
+        } elseif ($token->tokenBalance <= 0) {
+            $validationError = 'This token has already been fully used.';
+        } elseif (\Carbon\Carbon::parse($token->expiryDate)->isPast() || $token->tokenStatus === 'Expired') {
+            $validationError = 'This token has expired.';
+        } else {
+            $eligibility = \App\Models\Eligibility::where('userId', $token->userId)->first();
+        }
     }
+
+    return view('ManageTokenRedemption.PetakomRedemptionView', compact('token', 'eligibility', 'validationError', 'products'));
+}
 
     /**
      * 3. Process Redemption: Validates balance, deducts amount atomically,

@@ -6,14 +6,17 @@
 
 @section('content')
 <div class="trust-card trust-card-accent p-4 mb-4">
-    <form method="GET" action="{{ route('petakom.redemption') }}" class="row justify-content-center text-center g-3">
+    <form id="verifyTokenForm" method="GET" action="{{ route('petakom.redemption') }}" class="row justify-content-center text-center g-3">
         <div class="col-md-6">
             <label class="form-label fw-bold text-success text-uppercase small">
-                <i class="bi bi-upc-scan me-1"></i> Enter Token ID or Scan Student Barcode
+                <i class="bi bi-qr-code-scan me-1"></i> Scan Student QR (Matric No) or Enter Manually
             </label>
-            <input type="number" name="tokenId" class="form-control form-control-lg text-center rounded-3 bg-light fw-bold" placeholder="e.g. 1001" value="{{ request('tokenId') }}" required>
+            <input type="text" id="tokenSearchInput" name="tokenId" class="form-control form-control-lg text-center rounded-3 bg-light fw-bold" placeholder="e.g. CB22001 or 1001" value="{{ request('tokenId') }}" required>
         </div>
-        <div class="col-12">
+        <div class="col-12 d-flex justify-content-center flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-success px-4 py-2 fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#qrScannerModal">
+                <i class="bi bi-camera me-1"></i> SCAN QR CODE
+            </button>
             <button type="submit" class="btn btn-role px-5 py-2">
                 <i class="bi bi-shield-check me-1"></i> VERIFY TOKEN
             </button>
@@ -49,6 +52,9 @@
                     <table class="table table-borderless table-sm mb-0">
                         <tr><td class="text-muted">Token ID</td><td>: <strong>#{{ $token->tokenId }}</strong></td></tr>
                         <tr><td class="text-muted">Student</td><td>: <strong>{{ $token->user->userName }}</strong></td></tr>
+                        @if(!empty($token->user->matricNo))
+                            <tr><td class="text-muted">Matric No</td><td>: <strong>{{ $token->user->matricNo }}</strong></td></tr>
+                        @endif
                         @if(isset($eligibility) && $eligibility)
                             <tr>
                                 <td class="text-muted">Eligibility</td>
@@ -93,4 +99,44 @@
         </div>
     @endif
 </div>
+
+<!-- Live Camera QR Scanner Modal -->
+<div class="modal fade" id="qrScannerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow-lg text-center p-4">
+            <h6 class="fw-bold text-success mb-1"><i class="bi bi-qr-code-scan me-1"></i> Scan Student Matric QR</h6>
+            <p class="text-muted small mb-3">Point the camera at the student's TrustAid QR code</p>
+            <div id="qr-reader" style="width: 100%; overflow: hidden;" class="rounded-3 border bg-light"></div>
+            <button type="button" class="btn btn-outline-secondary mt-3 rounded-3" data-bs-dismiss="modal">Close Scanner</button>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    let html5QrCode;
+    const scannerModal = document.getElementById('qrScannerModal');
+
+    scannerModal.addEventListener('shown.bs.modal', function () {
+        html5QrCode = new Html5Qrcode("qr-reader");
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                document.getElementById('tokenSearchInput').value = decodedText.trim();
+                html5QrCode.stop().then(() => {
+                    document.getElementById('verifyTokenForm').submit();
+                });
+            }
+        ).catch(err => console.error("Camera error:", err));
+    });
+
+    scannerModal.addEventListener('hidden.bs.modal', function () {
+        if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().catch(() => {});
+        }
+    });
+</script>
+@endpush
 @endsection
