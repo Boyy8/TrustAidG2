@@ -35,13 +35,13 @@
 
         /* Role 2: PETAKOM Mart (Green Theme - SRS Fig 3.8-3.12) */
         body.theme-petakom {
-            --sidebar-bg: #196F25;
+            --sidebar-bg: #176B4D;
             --sidebar-text: #ffffff;
-            --active-bg: #28D146;
+            --active-bg: #3FAE7F;
             --active-text: #ffffff;
-            --accent-color: #196F25;
-            --accent-soft: rgba(25, 111, 37, 0.10);
-            --btn-bg: #28D146;
+            --accent-color: #176B4D;
+            --accent-soft: rgba(23, 107, 77, 0.10);
+            --btn-bg: #176B4D;
             --btn-text: #ffffff;
         }
 

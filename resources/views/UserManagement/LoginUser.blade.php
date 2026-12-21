@@ -7,11 +7,11 @@
 
     <style>
         :root {
-            --green: #176b4d;
-            --green-dark: #0b4935;
-            --green-light: #a8e6c4;
-            --bg: #f0f5f1;
-            --text: #263b32;
+            --brand: #6B46C1;
+            --brand-dark: #44337A;
+            --brand-light: #D6BCFA;
+            --bg: #f3f0fa;
+            --text: #2d2742;
             --muted: #7a8780;
             --border: #dedede;
         }
@@ -41,7 +41,7 @@
         /* LEFT PANEL */
         .left-panel {
             width: 42%;
-            background: linear-gradient(145deg, var(--green), var(--green-dark));
+            background: linear-gradient(145deg, var(--brand), var(--brand-dark));
             color: #fff;
             padding: 55px 42px;
             display: flex;
@@ -49,23 +49,23 @@
             justify-content: center;
         }
         .brand { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
-        .brand span { color: var(--green-light); }
-        .brand-sub { font-size: 12px; color: #b8d7c5; margin: 6px 0 45px; line-height: 1.6; }
+        .brand span { color: var(--brand-light); }
+        .brand-sub { font-size: 12px; color: #cfc3ea; margin: 6px 0 45px; line-height: 1.6; }
         .left-panel h1 { font-size: 30px; line-height: 1.3; margin-bottom: 18px; }
-        .left-panel p { color: #d9eee3; font-size: 14px; line-height: 1.8; }
+        .left-panel p { color: #e4dcf5; font-size: 14px; line-height: 1.8; }
 
         .roles { margin-top: 32px; display: grid; gap: 10px; }
         .role {
             display: flex; align-items: center; gap: 12px;
             padding: 12px 14px;
             background: rgba(255,255,255,0.12);
-            border-left: 4px solid var(--green-light);
+            border-left: 4px solid var(--brand-light);
             border-radius: 10px;
             font-size: 13px;
-            color: #eaf7ef;
+            color: #f0eafa;
         }
         .role strong { display: block; font-size: 13px; color: #fff; }
-        .left-footer { margin-top: 45px; color: #b8d7c5; font-size: 12px; }
+        .left-footer { margin-top: 45px; color: #cfc3ea; font-size: 12px; }
 
         /* RIGHT PANEL */
         .right-panel {
@@ -101,8 +101,8 @@
             transition: 0.3s;
         }
         .form-group input:focus {
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px rgba(23,107,77,0.08);
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(107,70,193,0.08);
         }
         .form-group input.is-invalid { border-color: #dc3545; }
         .password-input { padding-right: 65px !important; }
@@ -110,7 +110,7 @@
         .toggle-password {
             position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
             border: none; background: transparent;
-            color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer;
+            color: var(--brand); font-size: 12px; font-weight: 600; cursor: pointer;
         }
         .error-message { color: #dc3545; font-size: 13px; margin-top: 7px; }
 
@@ -119,20 +119,20 @@
             margin-bottom: 24px; font-size: 13px;
         }
         .remember { display: flex; align-items: center; gap: 8px; color: #777; cursor: pointer; }
-        .remember input { accent-color: var(--green); }
-        .forgot-password { color: var(--green); font-weight: 600; }
+        .remember input { accent-color: var(--brand); }
+        .forgot-password { color: var(--brand); font-weight: 600; }
         .forgot-password:hover { text-decoration: underline; }
 
         .login-button {
             width: 100%; padding: 15px;
-            background: var(--green); color: #fff;
+            background: var(--brand); color: #fff;
             border: none; border-radius: 9px;
             font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.3s;
         }
         .login-button:hover {
-            background: var(--green-dark);
+            background: var(--brand-dark);
             transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(23,107,77,0.2);
+            box-shadow: 0 6px 15px rgba(107,70,193,0.2);
         }
 
         /* FIRST-TIME ACTIVATION CARD */
@@ -145,13 +145,13 @@
         .activation-card {
             display: flex; align-items: center; gap: 16px;
             padding: 18px 20px;
-            background: #f4faf6;
-            border: 1px solid #d3eadc;
+            background: #f5f2fb;
+            border: 1px solid #ded4f2;
             border-radius: 12px;
         }
         .activation-icon {
             flex: 0 0 42px; height: 42px; border-radius: 50%;
-            background: var(--green); color: #fff;
+            background: var(--brand); color: #fff;
             display: flex; align-items: center; justify-content: center; font-size: 20px;
         }
         .activation-text { flex: 1; }
@@ -159,17 +159,17 @@
         .activation-text p { font-size: 12px; color: var(--muted); line-height: 1.5; }
         .activate-button {
             padding: 10px 16px;
-            border: 1.5px solid var(--green);
+            border: 1.5px solid var(--brand);
             border-radius: 8px;
-            color: var(--green);
+            color: var(--brand);
             font-size: 13px; font-weight: 700;
             white-space: nowrap; transition: 0.3s;
         }
-        .activate-button:hover { background: var(--green); color: #fff; }
+        .activate-button:hover { background: var(--brand); color: #fff; }
 
         .back-home { text-align: center; margin-top: 24px; }
         .back-home a { color: #777; font-size: 13px; }
-        .back-home a:hover { color: var(--green); }
+        .back-home a:hover { color: var(--brand); }
 
         /* RESPONSIVE */
         @media (max-width: 820px) {

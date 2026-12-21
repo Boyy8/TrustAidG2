@@ -5,6 +5,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserManagement\AuthController;
 use App\Http\Controllers\UserManagement\ActivationController;
 use App\Http\Controllers\UserManagement\StudentImportController;
+use App\Http\Controllers\UserManagement\EligibilityNotifyController;
+use App\Http\Controllers\UserManagement\ProfileController;
+use App\Http\Controllers\UserManagement\UserManagementController;
+use App\Http\Controllers\UserManagement\Module1ReportController;
+use App\Http\Controllers\UserManagement\RegistrationController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\ReportController;
 
@@ -22,21 +27,16 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// TEMPORARY: use this to escape a stuck session. Delete before submitting.
-Route::get('/force-logout', function () {
-    Auth::logout();
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
-    return redirect()->route('login');
-});
-
 /*
 |--------------------------------------------------------------------------
 | MODULE 1: User & Access Management
 |--------------------------------------------------------------------------
 */
 Route::middleware('guest')->group(function () {
-    Route::get('/login-user', fn () => view('UserManagement.LoginUser'))->name('login');
+    Route::get('/login-user', function () {
+        return response()->view('UserManagement.LoginUser')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    })->name('login');
     Route::post('/login-user', [AuthController::class, 'login'])->name('login.submit');
 
     Route::get('/activate', [ActivationController::class, 'requestForm'])->name('activation.request');
@@ -47,9 +47,38 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
+// Every logged-in role: own profile
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+});
+
+// Student: registration details
+Route::middleware(['auth', 'role:Student'])->group(function () {
+    Route::get('/registration', [RegistrationController::class, 'edit'])->name('registration.edit');
+    Route::put('/registration', [RegistrationController::class, 'update'])->name('registration.update');
+});
+
+// Admin only
 Route::prefix('module1')->middleware(['auth', 'role:Admin'])->group(function () {
+    Route::get('/', fn () => view('UserManagement.Module1Hub'))->name('module1.hub');
+
     Route::get('/students/import', [StudentImportController::class, 'form'])->name('students.import');
     Route::post('/students/import', [StudentImportController::class, 'import'])->name('students.import.store');
+    Route::get('/students/notify', [EligibilityNotifyController::class, 'index'])->name('students.notify');
+    Route::post('/students/notify', [EligibilityNotifyController::class, 'send'])->name('students.notify.send');
+
+    Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
+    Route::post('/users/{id}/toggle', [UserManagementController::class, 'toggle'])->name('users.toggle');
+    Route::post('/users/{id}/resend', [UserManagementController::class, 'resend'])->name('users.resend');
+});
+
+// Admin + TD HEPA advisor: reports
+Route::prefix('module1')->middleware(['auth', 'role:Admin,TD HEPA'])->group(function () {
+    Route::get('/reports', [Module1ReportController::class, 'index'])->name('m1.reports');
+    Route::get('/reports/shortlist/export', [Module1ReportController::class, 'exportShortlist'])->name('m1.reports.export');
 });
 
 /*
