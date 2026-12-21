@@ -89,8 +89,8 @@ class User extends Authenticatable
     return match ($this->role->roleName ?? null) {
         'Student'         => route('student.redemption', $this->userId),
         'PETAKOM Mart'    => route('petakom.redemption'),
-        'TD HEPA'         => route('tdhepa.logs'),
-        'Admin'           => route('admin.monitoring'),
+        'TD HEPA'         => route('module2.criteria.index'),
+        'Admin'           => route('module2.screening.index'),
         'PETAKOM Advisor' => route('module2.approved.index'),
         default           => route('login'),
     };

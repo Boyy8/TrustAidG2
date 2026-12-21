@@ -160,7 +160,7 @@ class Module2Phase3Test extends TestCase
 
         $this->actingAs($tdHepa)
             ->get(route('module2.screening.index'))
-            ->assertRedirect(route('tdhepa.logs'));
+            ->assertRedirect(route('module2.criteria.index'));
 
         $this->actingAs($student)
             ->post(route('module2.screening.run'))

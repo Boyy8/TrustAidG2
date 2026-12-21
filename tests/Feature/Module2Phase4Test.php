@@ -132,7 +132,7 @@ class Module2Phase4Test extends TestCase
 
         $this->actingAs($tdHepa)
             ->get(route('module2.approval.index'))
-            ->assertRedirect(route('tdhepa.logs'));
+            ->assertRedirect(route('module2.criteria.index'));
 
         $this->actingAs($student)
             ->post(route('module2.approval.decide', $eligible->eligibilityId), ['decision' => 'approved'])

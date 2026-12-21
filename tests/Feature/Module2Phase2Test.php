@@ -114,7 +114,7 @@ class Module2Phase2Test extends TestCase
 
         $this->actingAs($admin)
             ->get(route('module2.criteria.index'))
-            ->assertRedirect(route('admin.monitoring'));
+            ->assertRedirect(route('module2.screening.index'));
 
         $this->actingAs($student)
             ->post(route('module2.criteria.store'), [])

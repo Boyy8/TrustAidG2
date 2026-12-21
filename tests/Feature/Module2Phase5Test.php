@@ -132,10 +132,10 @@ class Module2Phase5Test extends TestCase
 
         $this->actingAs($tdHepa)
             ->post(route('module2.approval.notify'))
-            ->assertRedirect(route('tdhepa.logs'));
+            ->assertRedirect(route('module2.criteria.index'));
 
         $this->actingAs($tdHepa)
             ->post(route('module2.approval.resend', $eligibility->eligibilityId))
-            ->assertRedirect(route('tdhepa.logs'));
+            ->assertRedirect(route('module2.criteria.index'));
     }
 }

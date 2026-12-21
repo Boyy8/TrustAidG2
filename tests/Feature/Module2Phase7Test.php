@@ -94,6 +94,6 @@ class Module2Phase7Test extends TestCase
 
         $this->actingAs($admin)
             ->get(route('module2.approved.index'))
-            ->assertRedirect(route('admin.monitoring'));
+            ->assertRedirect(route('module2.screening.index'));
     }
 }
