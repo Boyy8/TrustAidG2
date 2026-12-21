@@ -1,0 +1,114 @@
+@extends('EligibilityApproval.layout')
+
+@section('title', 'Eligibility Approval | TrustAid Module 2')
+@section('role', 'admin')
+@section('header', 'Eligibility Review & Approval')
+
+@section('content')
+    <div class="d-flex justify-content-end mb-3">
+        <form method="POST" action="{{ route('module2.approval.notify') }}">
+            @csrf
+            @if($selectedSemester)
+                <input type="hidden" name="semester" value="{{ $selectedSemester }}">
+            @endif
+            <button type="submit" class="btn btn-role">Confirm &amp; Notify Approved</button>
+        </form>
+    </div>
+
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form method="GET" action="{{ route('module2.approval.index') }}" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <select name="semester" class="form-select">
+                <option value="">All Semesters</option>
+                @foreach($semesters as $sem)
+                    <option value="{{ $sem }}" @selected($selectedSemester === $sem)>{{ $sem }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="pending" @selected($selectedStatus === 'pending')>Pending</option>
+                <option value="approved" @selected($selectedStatus === 'approved')>Approved</option>
+                <option value="rejected" @selected($selectedStatus === 'rejected')>Rejected</option>
+                <option value="all" @selected($selectedStatus === 'all')>All Statuses</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Semester</th>
+                    <th>Screening Result</th>
+                    <th>Approval Status</th>
+                    <th>Notification</th>
+                    <th>Justification</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                @forelse($eligibilities as $row)
+                    <tr>
+                        <td>{{ $row->user->fullName ?? $row->user->userName ?? 'N/A' }}</td>
+                        <td>{{ $row->semester ?? '-' }}</td>
+                        <td>
+                            <span class="badge {{ $row->screeningResult === 'eligible' ? 'bg-success' : 'bg-danger' }}">
+                                {{ ucfirst($row->screeningResult ?? 'N/A') }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {{ $row->eligibilityStatus === 'approved' ? 'bg-success' : ($row->eligibilityStatus === 'rejected' ? 'bg-danger' : 'bg-warning text-dark') }}">
+                                {{ ucfirst($row->eligibilityStatus) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {{ $row->notificationStatus === 'sent' ? 'bg-success' : ($row->notificationStatus === 'failed' ? 'bg-danger' : 'bg-secondary') }}">
+                                {{ ucfirst(str_replace('_', ' ', $row->notificationStatus)) }}
+                            </span>
+                        </td>
+                        <td>{{ $row->justification ?? '-' }}</td>
+                        <td class="d-flex gap-2">
+                            <a href="{{ route('module2.approval.student', $row->eligibilityId) }}" class="btn btn-sm btn-outline-info">Details</a>
+                            @if($row->screeningResult === 'eligible' && $row->eligibilityStatus === 'pending')
+                                <form method="POST" action="{{ route('module2.approval.decide', $row->eligibilityId) }}" class="d-inline">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="approved">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                            @endif
+                            @if($row->eligibilityStatus === 'approved' && $row->notificationStatus === 'failed')
+                                <form method="POST" action="{{ route('module2.approval.resend', $row->eligibilityId) }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-warning">Resend</button>
+                                </form>
+                            @endif
+                            <a href="{{ route('module2.approval.justification', $row->eligibilityId) }}" class="btn btn-sm btn-outline-primary">
+                                {{ $row->eligibilityStatus === 'pending' ? 'Review / Reject' : 'Justification' }}
+                            </a>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No records found.</td>
+                    </tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endsection

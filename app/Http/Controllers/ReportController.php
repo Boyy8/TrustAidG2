@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Eligibility;
+use App\Models\SelectionCriteria;
 use App\Models\Token;
 use App\Models\Product;
 use App\Models\TransactionLog;
@@ -144,5 +146,98 @@ class ReportController extends Controller
         }
 
         return view('ReportView.RedemptionExportView', $data);
+    }
+
+    public function module2Reports(Request $request)
+    {
+        $semesters = Eligibility::whereNotNull('semester')
+            ->distinct()
+            ->orderByDesc('semester')
+            ->pluck('semester');
+
+        $selectedSemester = $request->input('semester');
+
+        $baseQuery = Eligibility::with(['user', 'criteria']);
+        if ($selectedSemester) {
+            $baseQuery->where('semester', $selectedSemester);
+        }
+        $records = $baseQuery->get();
+
+        // 1. M2-07: Eligibility Screening Report
+        $screeningTotal = $records->count();
+        $eligibleCount = $records->where('screeningResult', 'eligible')->count();
+        $ineligibleCount = $records->where('screeningResult', 'ineligible')->count();
+        $eligiblePercent = $screeningTotal > 0 ? round(($eligibleCount / $screeningTotal) * 100, 1) : 0.0;
+        $ineligiblePercent = $screeningTotal > 0 ? round(($ineligibleCount / $screeningTotal) * 100, 1) : 0.0;
+
+        // 2. M2-08: Approval Report (with student lists)
+        $approvedStudents = $records->where('eligibilityStatus', 'approved')->values();
+        $rejectedStudents = $records->where('eligibilityStatus', 'rejected')->values();
+        $pendingStudents = $records->where('eligibilityStatus', 'pending')->values();
+
+        // 3. M2-09: Approved List by Semester Report
+        $approvedBySemesterQuery = Eligibility::where('eligibilityStatus', 'approved');
+        if ($selectedSemester) {
+            $approvedBySemesterQuery->where('semester', $selectedSemester);
+        }
+        $approvedBySemester = $approvedBySemesterQuery
+            ->selectRaw("COALESCE(semester, 'Unspecified') as semesterLabel, COUNT(*) as totalApproved")
+            ->groupBy('semesterLabel')
+            ->orderByDesc('semesterLabel')
+            ->get();
+        $grandTotalApproved = $approvedBySemester->sum('totalApproved');
+
+        // 4. M2-10: Criteria Utilisation Report
+        $criteriaQuery = SelectionCriteria::query()->orderByDesc('criteriaId');
+        if ($selectedSemester) {
+            $criteriaQuery->where('semester', $selectedSemester);
+        }
+        $criteriaUtilisation = $criteriaQuery->withCount([
+            'eligibilities as approvedCount' => fn ($q) => $q->where('eligibilityStatus', 'approved'),
+        ])->get();
+
+        // 5. M2-11: Notification Report (among approved students)
+        $approvedTotal = $approvedStudents->count();
+        $sentCount = $approvedStudents->where('notificationStatus', 'sent')->count();
+        $failedCount = $approvedStudents->where('notificationStatus', 'failed')->count();
+        $notSentCount = $approvedStudents->where('notificationStatus', 'not_sent')->count();
+        $deliveryPercent = $approvedTotal > 0 ? round(($sentCount / $approvedTotal) * 100, 1) : 0.0;
+
+        // 6. M2-12: Student Profile Update Report (among approved students)
+        $profileCompletedCount = $approvedStudents->filter(function ($item) {
+            $u = $item->user;
+            return $u && (
+                $u->profileCompletedAt !== null
+                || (! empty($u->userPhoneNumber) && ! empty($u->address) && ! empty($u->bankName) && ! empty($u->bankAccountNumber))
+            );
+        })->count();
+        $profileIncompleteCount = $approvedTotal - $profileCompletedCount;
+        $profileCompletedPercent = $approvedTotal > 0 ? round(($profileCompletedCount / $approvedTotal) * 100, 1) : 0.0;
+        $profileIncompletePercent = $approvedTotal > 0 ? round(($profileIncompleteCount / $approvedTotal) * 100, 1) : 0.0;
+
+        return view('EligibilityApproval.ReportView', compact(
+            'semesters',
+            'selectedSemester',
+            'screeningTotal',
+            'eligibleCount',
+            'ineligibleCount',
+            'eligiblePercent',
+            'ineligiblePercent',
+            'approvedStudents',
+            'rejectedStudents',
+            'pendingStudents',
+            'approvedBySemester',
+            'grandTotalApproved',
+            'criteriaUtilisation',
+            'approvedTotal',
+            'sentCount',
+            'failedCount',
+            'notSentCount',
+            'deliveryPercent',
+            'profileCompletedCount',
+            'profileIncompleteCount',
+            'profileCompletedPercent',
+            'profileIncompletePercent'
+        ));
     }
 }

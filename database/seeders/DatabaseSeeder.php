@@ -129,5 +129,7 @@ class DatabaseSeeder extends Seeder
                 'expiryDate' => Carbon::now()->addDays(5), // Expiring soon for Report #6
             ],
         ]);
+
+        $this->call(Module2Seeder::class);
     }
 }
