@@ -74,25 +74,27 @@
 
 <!-- Top Summary Row: Reports 3, 4 & 6 -->
 <div class="row g-4 mb-4">
-    <!-- Report 3: Claim Summary Report -->
+    <!-- Report 3: Claim Summary Report (Matches Poster Wheel Chart) -->
+    @php
+        $sem1Pct = $grandTotalClaimed > 0 ? round(($sem1Total / $grandTotalClaimed) * 100) : 0;
+        $sem2Pct = $grandTotalClaimed > 0 ? round(($sem2Total / $grandTotalClaimed) * 100) : 0;
+        $sem3Pct = $grandTotalClaimed > 0 ? round(($sem3Total / $grandTotalClaimed) * 100) : 0;
+    @endphp
     <div class="col-md-4">
         <div class="trust-card h-100">
             <div class="trust-card-header">3. Claim Summary (Semester)</div>
-            <div class="p-3">
-                <div class="text-center p-3 rounded-3 bg-light mb-3">
-                    <small class="text-muted d-block">Total Redeemed Value</small>
-                    <h3 class="page-heading mb-0">RM {{ number_format($grandTotalClaimed, 2) }}</h3>
+            <div class="p-3 d-flex align-items-center justify-content-around gap-2">
+                <div style="width: 120px; height: 120px; position: relative; flex-shrink: 0;">
+                    <canvas id="semesterWheelChart"></canvas>
+                    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center;">
+                        <small class="text-muted" style="font-size: 0.62rem;">Total</small>
+                        <strong style="font-size: 0.78rem;">RM {{ number_format($grandTotalClaimed, 0) }}</strong>
+                    </div>
                 </div>
-                <ul class="list-group list-group-flush small">
-                    <li class="list-group-item d-flex justify-content-between px-0">
-                        <span>Semester 1 (Sep–Dec)</span> <strong>RM {{ number_format($sem1Total, 2) }}</strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0">
-                        <span>Semester 2 (Feb–Jun)</span> <strong>RM {{ number_format($sem2Total, 2) }}</strong>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0">
-                        <span>Semester 3 (Short Sem)</span> <strong>RM {{ number_format($sem3Total, 2) }}</strong>
-                    </li>
+                <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+                    <li><i class="bi bi-circle-fill text-success me-1"></i> Sem 1: <strong>RM {{ number_format($sem1Total, 0) }}</strong> ({{ $sem1Pct }}%)</li>
+                    <li><i class="bi bi-circle-fill text-primary me-1"></i> Sem 2: <strong>RM {{ number_format($sem2Total, 0) }}</strong> ({{ $sem2Pct }}%)</li>
+                    <li><i class="bi bi-circle-fill text-warning me-1"></i> Sem 3: <strong>RM {{ number_format($sem3Total, 0) }}</strong> ({{ $sem3Pct }}%)</li>
                 </ul>
             </div>
         </div>
@@ -255,6 +257,20 @@
             }]
         },
         options: { cutout: '65%', plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('semesterWheelChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Sem 1', 'Sem 2', 'Sem 3'],
+            datasets: [{
+                data: [{{ $sem1Total }}, {{ $sem2Total }}, {{ $sem3Total }}],
+                backgroundColor: ['#198754', '#0d6efd', '#ffc107'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: { cutout: '68%', plugins: { legend: { display: false } } }
     });
 </script>
 @endpush
