@@ -117,6 +117,10 @@ Route::prefix('module2')->middleware('auth')->group(function () {
     Route::middleware('role:PETAKOM Advisor')->group(function () {
         Route::get('/approved-list', [EligibilityApprovalController::class, 'approvedList'])->name('module2.approved.index');
     });
+
+    Route::middleware('role:Admin,TD HEPA')->group(function () {
+        Route::get('/reports', [ReportController::class, 'module2Reports'])->name('module2.reports.index');
+    });
 });
 
 /*
