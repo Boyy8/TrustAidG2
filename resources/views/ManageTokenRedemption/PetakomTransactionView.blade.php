@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('layouts.sidenav')
 
 @section('role', 'petakom')
 @section('title', 'PETAKOM Mart Transactions | TrustAid')

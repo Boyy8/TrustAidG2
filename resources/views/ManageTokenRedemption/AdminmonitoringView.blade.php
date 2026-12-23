@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('layouts.sidenav')
 
 @section('role', 'admin')
 @section('title', 'Admin Welfare Monitoring | TrustAid')

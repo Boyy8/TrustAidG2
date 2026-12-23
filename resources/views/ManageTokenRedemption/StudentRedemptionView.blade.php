@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('layouts.sidenav')
 
 @section('role', 'student')
 @section('title', 'Student Token Redemption | TrustAid')

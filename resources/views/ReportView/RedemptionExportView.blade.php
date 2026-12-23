@@ -1,4 +1,4 @@
-@extends('layouts.module4')
+@extends('layouts.sidenav')
 
 @section('role', request('role', 'admin'))
 @section('title', 'Export Redemption Report | TrustAid')
