@@ -1,29 +1,36 @@
-@extends('UserManagement.authlayout')
+@php
+    $roleKey = ["Student"=>"student","PETAKOM Mart"=>"petakom","TD HEPA"=>"tdhepa","Admin"=>"admin"][auth()->user()->role->roleName ?? ""] ?? "admin";
+@endphp
+@extends("layouts.sidenav")
 @section('title', 'TrustAid | Upload Student Data')
+@section('role', 'admin')
+@section('header', 'Upload Student Data')
 @section('content')
-    <h2>Upload Student Data</h2>
-    <p class="sub">
-        Upload a CSV with this header row:<br>
-        <code>name,email,matric,phone,family_income,financial_aid</code><br>
-        (Excel: File → Save As → CSV.) Students are saved first; you then choose who is eligible and send the activation emails.
-    </p>
-
+    @include('UserManagement._alerts')
     @if (session('result'))
         @php $r = session('result'); @endphp
-        <div class="alert ok">{{ $r['created'] }} student(s) saved. Next: <a href="{{ route('students.notify') }}" style="color:#14573f;font-weight:700">identify eligible students &amp; send emails →</a></div>
+        <div class="alert alert-success border-0 rounded-4 shadow-sm">
+            {{ $r['created'] }} student(s) saved.
+            <a class="fw-bold" href="{{ route('students.notify') }}">Next: identify eligible students &amp; send emails →</a>
+        </div>
         @if (count($r['skipped']))
-            <div class="alert err">
-                Skipped:<br>
-                @foreach ($r['skipped'] as $s) • {{ $s }}<br> @endforeach
+            <div class="alert alert-warning border-0 rounded-4 shadow-sm">
+                <strong>Skipped:</strong>
+                @foreach ($r['skipped'] as $s) <div>• {{ $s }}</div> @endforeach
             </div>
         @endif
     @endif
 
-    <form method="POST" action="{{ route('students.import.store') }}" enctype="multipart/form-data">
-        @csrf
-        <label for="file">CSV File</label>
-        <input type="file" id="file" name="file" accept=".csv,.txt" required>
-        <button class="btn" type="submit">Upload Students</button>
-    </form>
-    <a class="link" href="{{ route('module1.hub') }}">← Back to Module 1</a>
+    <div class="trust-card trust-card-accent" style="max-width: 720px">
+        <div class="trust-card-header"><span><i class="bi bi-upload me-2"></i>Upload CSV</span></div>
+        <form method="POST" action="{{ route('students.import.store') }}" enctype="multipart/form-data" class="p-4">
+            @csrf
+            <p class="text-muted small mb-3">
+                Header row required: <code>name,email,matric,phone,family_income,financial_aid</code><br>
+                In Excel use File → Save As → CSV. Students are saved first; you then choose who is eligible and send the activation emails.
+            </p>
+            <input type="file" name="file" accept=".csv,.txt" class="form-control mb-3" required>
+            <button class="btn btn-role" type="submit">Upload Students</button>
+        </form>
+    </div>
 @endsection
