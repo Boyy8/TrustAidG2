@@ -46,7 +46,8 @@
         }
 
         /* Role 3: TD HEPA & PETAKOM Advisor (Orange Theme - SRS Fig 3.13-3.14) */
-        body.theme-tdhepa {
+        body.theme-tdhepa,
+        body.theme-advisor {
             --sidebar-bg: #F96302;
             --sidebar-text: #ffffff;
             --active-bg: #FFB347;
@@ -230,6 +231,7 @@
         'student' => 'Student',
         'petakom' => 'PETAKOM Mart',
         'tdhepa'  => 'TD HEPA',
+        'advisor' => 'PETAKOM Advisor',
         'admin'   => 'Admin',
     ];
 @endphp
@@ -249,6 +251,14 @@
                 <a class="nav-link {{ request()->routeIs('reports.redemption*') ? 'active' : '' }}" href="{{ route('reports.redemption', ['role' => 'student']) }}">
                     <i class="bi bi-pie-chart"></i> Token Summary
                 </a>
+                <a class="nav-link {{ request()->routeIs('module2.student.password*') ? 'active' : '' }}" href="{{ route('module2.student.password') }}">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+                @if(!(Auth::user()?->mustChangePassword))
+                    <a class="nav-link {{ request()->routeIs('module2.student.profile*') ? 'active' : '' }}" href="{{ route('module2.student.profile') }}">
+                        <i class="bi bi-person-lines-fill"></i> Update Profile
+                    </a>
+                @endif
             @elseif($role === 'petakom')
                 <a class="nav-link {{ request()->routeIs('petakom.redemption') ? 'active' : '' }}" href="{{ route('petakom.redemption') }}">
                     <i class="bi bi-upc-scan"></i> Token Redemption
@@ -266,12 +276,31 @@
                 <a class="nav-link {{ request()->routeIs('reports.redemption*') ? 'active' : '' }}" href="{{ route('reports.redemption', ['role' => 'tdhepa']) }}">
                     <i class="bi bi-pie-chart-fill"></i> Report & Monitoring
                 </a>
+                <a class="nav-link {{ request()->routeIs('module2.criteria*') ? 'active' : '' }}" href="{{ route('module2.criteria.index') }}">
+                    <i class="bi bi-sliders"></i> Selection Criteria
+                </a>
+                <a class="nav-link {{ request()->routeIs('module2.reports*') ? 'active' : '' }}" href="{{ route('module2.reports.index') }}">
+                    <i class="bi bi-clipboard-data"></i> Module 2 Reports
+                </a>
+            @elseif($role === 'advisor')
+                <a class="nav-link {{ request()->routeIs('module2.approved*') ? 'active' : '' }}" href="{{ route('module2.approved.index') }}">
+                    <i class="bi bi-list-check"></i> Approved List
+                </a>
             @else
                 <a class="nav-link {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}" href="{{ route('admin.monitoring') }}">
                     <i class="bi bi-speedometer2"></i> Token Redemption
                 </a>
                 <a class="nav-link {{ request()->routeIs('reports.redemption*') ? 'active' : '' }}" href="{{ route('reports.redemption', ['role' => 'admin']) }}">
                     <i class="bi bi-file-earmark-bar-graph"></i> Report & Monitoring
+                </a>
+                <a class="nav-link {{ request()->routeIs('module2.screening*') ? 'active' : '' }}" href="{{ route('module2.screening.index') }}">
+                    <i class="bi bi-funnel"></i> Auto Screening
+                </a>
+                <a class="nav-link {{ request()->routeIs('module2.approval*') ? 'active' : '' }}" href="{{ route('module2.approval.index') }}">
+                    <i class="bi bi-check2-square"></i> Eligibility Approval
+                </a>
+                <a class="nav-link {{ request()->routeIs('module2.reports*') ? 'active' : '' }}" href="{{ route('module2.reports.index') }}">
+                    <i class="bi bi-clipboard-data"></i> Module 2 Reports
                 </a>
             @endif
 
@@ -312,7 +341,7 @@
         @if(session('success'))
             <div class="alert alert-success border-0 rounded-4 shadow-sm alert-dismissible fade show d-flex align-items-center gap-2">
                 <i class="bi bi-check-circle-fill fs-5"></i>
-                <div><strong>Transaction Completed Successfully:</strong> {{ session('success') }}</div>
+                <div>{{ session('success') }}</div>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         @endif
