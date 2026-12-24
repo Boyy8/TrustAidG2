@@ -238,12 +238,16 @@
 <body class="theme-{{ $role }}">
 
     <!-- Role-Based Left Sidebar -->
-    <aside class="sidebar">
-        <a href="{{ route('petakom.redemption') }}" class="brand">
+        <aside class="sidebar">
+        <a href="{{ Auth::check() ? Auth::user()->homeUrl() : route('login') }}" class="brand">
             <i class="bi bi-shield-check me-1"></i> TrustAid
         </a>
 
         <nav class="nav flex-column flex-grow-1">
+                        <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
+                <i class="bi bi-person-circle"></i> My Profile
+            </a>
+            <hr class="my-2 opacity-25">
             @if($role === 'student')
                 <a class="nav-link {{ request()->routeIs('student.redemption') ? 'active' : '' }}" href="{{ route('student.redemption') }}">
                     <i class="bi bi-qr-code"></i> Token Redemption
@@ -259,6 +263,9 @@
                         <i class="bi bi-person-lines-fill"></i> Update Profile
                     </a>
                 @endif
+                <a class="nav-link {{ request()->routeIs('registration.*') ? 'active' : '' }}" href="{{ route('registration.edit') }}">
+                    <i class="bi bi-person-vcard"></i> My Registration
+                </a>
             @elseif($role === 'petakom')
                 <a class="nav-link {{ request()->routeIs('petakom.redemption') ? 'active' : '' }}" href="{{ route('petakom.redemption') }}">
                     <i class="bi bi-upc-scan"></i> Token Redemption
@@ -282,6 +289,9 @@
                 <a class="nav-link {{ request()->routeIs('module2.reports*') ? 'active' : '' }}" href="{{ route('module2.reports.index') }}">
                     <i class="bi bi-clipboard-data"></i> Module 2 Reports
                 </a>
+                <a class="nav-link {{ request()->routeIs('m1.reports*') ? 'active' : '' }}" href="{{ route('m1.reports') }}">
+                    <i class="bi bi-clipboard-data"></i> Eligibility Reports
+                </a>
             @elseif($role === 'advisor')
                 <a class="nav-link {{ request()->routeIs('module2.approved*') ? 'active' : '' }}" href="{{ route('module2.approved.index') }}">
                     <i class="bi bi-list-check"></i> Approved List
@@ -302,6 +312,9 @@
                 <a class="nav-link {{ request()->routeIs('module2.reports*') ? 'active' : '' }}" href="{{ route('module2.reports.index') }}">
                     <i class="bi bi-clipboard-data"></i> Module 2 Reports
                 </a>
+                <a class="nav-link {{ request()->routeIs('module1.*', 'students.*', 'users.*', 'm1.*') ? 'active' : '' }}" href="{{ route('module1.hub') }}">
+                    <i class="bi bi-people"></i> User Management
+                </a>
             @endif
 
             <!-- Temporary Role Switcher (Remove once Module 1 Login Session is active) -->
@@ -316,14 +329,14 @@
         </nav>
 
         <div class="mt-auto pt-3 border-top border-light border-opacity-25">
-    <form method="POST" action="{{ route('logout') }}" class="m-0">
-        @csrf
-        <button type="submit" class="nav-link mb-0 w-100 text-start bg-transparent border-0">
-            <i class="bi bi-box-arrow-left"></i> Logout
-        </button>
-    </form>
-</div>
-</aside>
+            <form method="POST" action="{{ route('logout') }}" class="m-0">
+                @csrf
+                <button type="submit" class="nav-link mb-0 w-100 text-start bg-transparent border-0">
+                    <i class="bi bi-box-arrow-left"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
 
     <!-- Main Content Area -->
     <main class="main-wrapper">
@@ -332,10 +345,10 @@
                 <h2 class="page-heading mb-0">@yield('header', 'TrustAid')</h2>
                 <small class="text-muted">Faculty of Computing, UMPSA — Welfare Assistance Portal</small>
             </div>
-            <div class="role-pill">
+                <a href="{{ route('profile.edit') }}" class="role-pill text-decoration-none">
                 <i class="bi bi-person-badge"></i>
                 <span>{{ Auth::user()->userName ?? ($roleLabels[$role] ?? 'Admin') }}</span>
-            </div>
+            </a>
         </div>
 
         @if(session('success'))
