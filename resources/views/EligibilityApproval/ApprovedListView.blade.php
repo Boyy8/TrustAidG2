@@ -1,4 +1,4 @@
-@extends('EligibilityApproval.layout')
+@extends('layouts.sidenav')
 
 @section('title', 'Approved Students by Semester | TrustAid Module 2')
 @section('role', 'advisor')

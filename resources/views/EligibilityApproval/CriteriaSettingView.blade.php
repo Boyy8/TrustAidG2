@@ -1,4 +1,4 @@
-@extends('EligibilityApproval.layout')
+@extends('layouts.sidenav')
 
 @section('title', 'Selection Criteria Setting | TrustAid Module 2')
 @section('role', 'tdhepa')
