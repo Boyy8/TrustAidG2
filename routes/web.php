@@ -140,26 +140,34 @@ Route::prefix('module4')->middleware('auth')->group(function () {
 
     // Student (Yellow Theme)
     Route::get('/student/redemption/{userId?}', [TokenController::class, 'studentView'])
-        ->middleware('role:Student')->name('student.redemption');
+        ->middleware('role:Student')
+        ->name('student.redemption');
 
     // PETAKOM Mart Vendor (Green Theme)
     Route::middleware('role:PETAKOM Mart')->group(function () {
-        Route::get('/petakom/redemption', [TokenController::class, 'petakomRedemptionView'])->name('petakom.redemption');
-        Route::post('/petakom/redemption/process', [TokenController::class, 'processRedemption'])->name('petakom.process');
-        Route::get('/petakom/transactions', [TokenController::class, 'petakomTransactionView'])->name('petakom.transactions');
+        Route::get('/petakom/redemption', [TokenController::class, 'petakomRedemptionView'])
+            ->name('petakom.redemption');
+        Route::post('/petakom/redemption/process', [TokenController::class, 'processRedemption'])
+            ->name('petakom.process');
+        Route::get('/petakom/transactions', [TokenController::class, 'petakomTransactionView'])
+            ->name('petakom.transactions');
     });
 
     // TD HEPA & PETAKOM Advisor (Orange Theme)
     Route::get('/tdhepa/logs', [TokenController::class, 'tdhepaLogsView'])
-        ->middleware('role:TD HEPA')->name('tdhepa.logs');
+        ->middleware('role:TD HEPA')
+        ->name('tdhepa.logs');
 
     // Faculty Administrator (Navy Blue Theme)
     Route::get('/admin/monitoring', [TokenController::class, 'adminMonitoringView'])
-        ->middleware('role:Admin')->name('admin.monitoring');
+        ->middleware('role:Admin')
+        ->name('admin.monitoring');
 
-    // Reports
-    Route::middleware('role:Admin,TD HEPA')->group(function () {
-        Route::get('/reports/redemption', [ReportController::class, 'redemptionReport'])->name('reports.redemption');
-        Route::get('/reports/redemption/export', [ReportController::class, 'redemptionExport'])->name('reports.redemption.export');
+    // Reports (Accessible to all roles that have the sidebar link)
+    Route::middleware('role:Student,PETAKOM Mart,TD HEPA,Admin')->group(function () {
+        Route::get('/reports/redemption', [ReportController::class, 'redemptionReport'])
+            ->name('reports.redemption');
+        Route::get('/reports/redemption/export', [ReportController::class, 'redemptionExport'])
+            ->name('reports.redemption.export');
     });
 });
