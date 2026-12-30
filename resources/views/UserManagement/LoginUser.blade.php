@@ -301,11 +301,6 @@
             </div>
             <a href="{{ route('activation.request') }}" class="activate-button">Activate</a>
         </div>
-
-        <div class="back-home">
-            <a href="/">← Back to Homepage</a>
-        </div>
-
     </div>
 </div>
 
