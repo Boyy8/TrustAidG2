@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Token;
+use App\Models\Eligibility;
 use App\Models\Product;
 use App\Models\TransactionLog;
 use App\Models\Report;
@@ -28,7 +29,10 @@ class TokenController extends Controller
         $activeUserId = Auth::id() ?? $userId;
         $student = User::findOrFail($activeUserId);
 
+        // Hide pending tokens so students only see tokens approved by Faculty Admin.
         $tokens = Token::where('userId', $activeUserId)
+            ->where('approvalStatus', 'approved')
+            ->whereIn('tokenStatus', ['Active', 'Used', 'Expired'])
             ->orderBy('creationDate', 'desc')
             ->get();
 
@@ -59,34 +63,96 @@ class TokenController extends Controller
     $eligibility = null;
     $validationError = null;
     $products = Product::all();
+    // Offer semester choices based on semesters with approved student eligibility.
+    $semesters = Eligibility::whereIn('eligibilityStatus', ['approved', 'Approved'])
+        ->whereNotNull('semester')
+        ->distinct()
+        ->orderBy('semester')
+        ->pluck('semester');
+    $selectedSemester = $request->input('semester');
+
+    // List only verified, notified, active student tokens that still have value and are not expired.
+    $eligibleTokensQuery = Token::with([
+        'user',
+        'user.eligibilities' => fn ($query) => $query->orderByDesc('eligibilityId'),
+    ])
+        ->where('approvalStatus', 'approved')
+        ->where('notificationStatus', 'sent')
+        ->where('tokenStatus', 'Active')
+        ->where('tokenBalance', '>', 0)
+        ->where('expiryDate', '>=', now())
+        ->whereHas('user.role', fn ($query) => $query->where('roleName', 'Student'));
+
+    // New tokens use their saved session; legacy tokens fall back to the student's eligibility semester.
+    if ($selectedSemester) {
+        $eligibleTokensQuery->where(function ($semesterQuery) use ($selectedSemester) {
+            $semesterQuery->where('academicSession', $selectedSemester)
+                ->orWhere(function ($legacyQuery) use ($selectedSemester) {
+                    $legacyQuery->whereNull('academicSession')
+                        ->whereHas('user.eligibilities', function ($eligibilityQuery) use ($selectedSemester) {
+                            $eligibilityQuery->whereIn('eligibilityStatus', ['approved', 'Approved'])
+                                ->where('semester', $selectedSemester);
+                        });
+                });
+        });
+    }
+
+    $eligibleTokens = $eligibleTokensQuery->orderByDesc('creationDate')->get();
 
     if ($request->filled('tokenId')) {
         $search = trim($request->tokenId);
 
-        // Search by student matricNo first, fallback to numeric tokenId
+        // Prefer an active, verified token for the student; fall back to the latest record for clear status feedback.
         $token = Token::with('user')
+            ->where('approvalStatus', 'approved')
+            ->where('tokenStatus', 'Active')
             ->whereHas('user', function ($q) use ($search) {
                 $q->where('matricNo', $search);
             })
             ->latest('tokenId')
             ->first();
 
+        // If no usable token exists, load the latest match so the page can explain its status.
+        if (!$token) {
+            $token = Token::with('user')
+                ->whereHas('user', function ($q) use ($search) {
+                    $q->where('matricNo', $search);
+                })
+                ->latest('tokenId')
+                ->first();
+        }
+
+        // Numeric input may be a token ID rather than a student's matriculation number.
         if (!$token && is_numeric($search)) {
             $token = Token::with('user')->find($search);
         }
 
+        // Give the outlet a specific reason when a matching token cannot be redeemed.
         if (!$token) {
             $validationError = 'Invalid QR code / Matric No. No matching token found.';
+        } elseif ($token->approvalStatus !== 'approved') {
+            $validationError = 'This token is awaiting Faculty Admin verification.';
         } elseif ($token->tokenBalance <= 0) {
             $validationError = 'This token has already been fully used.';
         } elseif (\Carbon\Carbon::parse($token->expiryDate)->isPast() || $token->tokenStatus === 'Expired') {
             $validationError = 'This token has expired.';
+        } elseif ($token->tokenStatus !== 'Active') {
+            $validationError = 'This token is not active.';
         } else {
-            $eligibility = \App\Models\Eligibility::where('userId', $token->userId)->first();
+            $eligibility = Eligibility::where('userId', $token->userId)->first();
         }
     }
 
-    return view('ManageTokenRedemption.PetakomRedemptionView', compact('token', 'eligibility', 'validationError', 'products'));
+    // Pass the available semester list and selected filter to the PETAKOM token table.
+    return view('ManageTokenRedemption.PetakomRedemptionView', compact(
+        'token',
+        'eligibility',
+        'validationError',
+        'products',
+        'semesters',
+        'selectedSemester',
+        'eligibleTokens'
+    ));
 }
 
     /**
@@ -104,8 +170,13 @@ class TokenController extends Controller
         return DB::transaction(function () use ($request) {
             $token = Token::with('user')->lockForUpdate()->findOrFail($request->tokenId);
 
-            // Real-time re-validation to prevent double spending or expired usage
-            if (Carbon::parse($token->expiryDate)->isPast() || $token->tokenStatus !== 'Active') {
+            // Recheck verification, notification, expiry, and status while the token row is locked.
+            if (
+                $token->approvalStatus !== 'approved'
+                || $token->notificationStatus !== 'sent'
+                || Carbon::parse($token->expiryDate)->isPast()
+                || $token->tokenStatus !== 'Active'
+            ) {
                 return back()->with('error', 'Transaction rejected: Token is no longer active.');
             }
 

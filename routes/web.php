@@ -12,6 +12,7 @@ use App\Http\Controllers\UserManagement\Module1ReportController;
 use App\Http\Controllers\UserManagement\RegistrationController;
 use App\Http\Controllers\EligibilityApprovalController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\TokenGenerateController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 
@@ -126,10 +127,32 @@ Route::prefix('module2')->middleware('auth')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| MODULE 3: Token Generation & Management (Assigned to Teammate)
+| MODULE 3: Token Generation & Management
 |--------------------------------------------------------------------------
 */
-// Add Module 3 routes here...
+Route::prefix('module3')->middleware('auth')->group(function () {
+    Route::middleware('role:TD HEPA')->group(function () {
+        Route::get('/tokens', [TokenGenerateController::class, 'tokenGenerationView'])
+            ->name('module3.token.index');
+        Route::post('/tokens', [TokenGenerateController::class, 'storeGeneratedToken'])
+            ->name('module3.token.store');
+        Route::patch('/tokens/{token}', [TokenGenerateController::class, 'updateGeneratedToken'])
+            ->name('module3.token.update');
+    });
+
+    Route::get('/tokens/monitoring', [TokenGenerateController::class, 'tokenMonitoringView'])
+        ->middleware('role:Admin')
+        ->name('module3.token.monitoring');
+    Route::patch('/tokens/monitoring/settings', [TokenGenerateController::class, 'updateTokenSettings'])
+        ->middleware('role:Admin')
+        ->name('module3.token.settings.update');
+    Route::post('/tokens/verify-notify', [TokenGenerateController::class, 'verifyAndNotifyTokens'])
+        ->middleware('role:Admin')
+        ->name('module3.token.verify-notify');
+    Route::get('/tokens/advisor', [TokenGenerateController::class, 'advisorTokenList'])
+        ->middleware('role:PETAKOM Advisor')
+        ->name('module3.token.advisor');
+});
 
 /*
 |==========================================================================

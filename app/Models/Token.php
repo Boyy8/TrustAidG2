@@ -10,6 +10,12 @@ class Token extends Model
 
     protected $fillable = [
         'userId',
+        'approvalStatus',
+        'verifiedBy',
+        'verificationDate',
+        'notificationStatus',
+        'notificationDate',
+        'academicSession',
         'tokenValue',
         'tokenBalance',
         'tokenStatus',
@@ -21,6 +27,11 @@ class Token extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'userId', 'userId');
+    }
+
+    public function verifier()
+    {
+        return $this->belongsTo(User::class, 'verifiedBy', 'userId');
     }
 
     public function transactionLogs()

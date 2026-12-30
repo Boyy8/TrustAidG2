@@ -292,13 +292,22 @@
                 <a class="nav-link {{ request()->routeIs('m1.reports*') ? 'active' : '' }}" href="{{ route('m1.reports') }}">
                     <i class="bi bi-clipboard-data"></i> Eligibility Reports
                 </a>
+                <a class="nav-link {{ request()->routeIs('module3.token.*') ? 'active' : '' }}" href="{{ route('module3.token.index') }}">
+                    <i class="bi bi-ticket"></i> Token Management
+                </a>
             @elseif($role === 'advisor')
                 <a class="nav-link {{ request()->routeIs('module2.approved*') ? 'active' : '' }}" href="{{ route('module2.approved.index') }}">
                     <i class="bi bi-list-check"></i> Approved List
                 </a>
+                <a class="nav-link {{ request()->routeIs('module3.token.advisor') ? 'active' : '' }}" href="{{ route('module3.token.advisor') }}">
+                    <i class="bi bi-ticket-perforated"></i> Student Token List
+                </a>
             @else
                 <a class="nav-link {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}" href="{{ route('admin.monitoring') }}">
                     <i class="bi bi-speedometer2"></i> Token Redemption
+                </a>
+                <a class="nav-link {{ request()->routeIs('module3.token.monitoring') ? 'active' : '' }}" href="{{ route('module3.token.monitoring') }}">
+                    <i class="bi bi-ticket"></i> Token Management
                 </a>
                 <a class="nav-link {{ request()->routeIs('reports.redemption*') ? 'active' : '' }}" href="{{ route('reports.redemption', ['role' => 'admin']) }}">
                     <i class="bi bi-file-earmark-bar-graph"></i> Report & Monitoring

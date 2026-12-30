@@ -100,6 +100,69 @@
     @endif
 </div>
 
+<section class="trust-card trust-card-accent mb-4">
+    <div class="trust-card-header flex-wrap gap-3">
+        <div>
+            <h4 class="mb-0 fw-bold text-success">
+                <i class="bi bi-people-fill me-2"></i>Eligible Student Token List
+            </h4>
+            <small class="text-muted">Verified tokens available for redemption, grouped by semester.</small>
+        </div>
+        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">{{ $eligibleTokens->count() }} Available</span>
+    </div>
+
+    <div class="p-3 p-md-4">
+        <form method="GET" action="{{ route('petakom.redemption') }}" class="row g-2 mb-3">
+            <div class="col-md-5 col-lg-4">
+                <label for="eligibleSemester" class="form-label fw-semibold">Academic Semester</label>
+                <select id="eligibleSemester" name="semester" class="form-select">
+                    <option value="">All semesters</option>
+                    @foreach($semesters as $semester)
+                        <option value="{{ $semester }}" @selected($selectedSemester === $semester)>{{ $semester }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-auto align-self-end">
+                <button type="submit" class="btn btn-outline-success fw-bold">
+                    <i class="bi bi-funnel me-1"></i> Filter List
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Semester</th>
+                        <th>Token Value</th>
+                        <th>Balance</th>
+                        <th>Expiry Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($eligibleTokens as $eligibleToken)
+                        @php($semester = $eligibleToken->academicSession ?: $eligibleToken->user?->eligibilities?->first()?->semester)
+                        <tr>
+                            <td class="fw-semibold">{{ $eligibleToken->user?->matricNo ?: ($eligibleToken->user?->userName ?? '-') }}</td>
+                            <td>{{ $eligibleToken->user?->fullName ?: ($eligibleToken->user?->userName ?? 'Unknown student') }}</td>
+                            <td>{{ $semester ?: '—' }}</td>
+                            <td>RM {{ number_format((float) $eligibleToken->tokenValue, 2) }}</td>
+                            <td class="fw-semibold text-success">RM {{ number_format((float) $eligibleToken->tokenBalance, 2) }}</td>
+                            <td>{{ \Illuminate\Support\Carbon::parse($eligibleToken->expiryDate)->format('d/m/Y') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No active verified tokens found for this semester.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
 <!-- Live Camera QR Scanner Modal -->
 <div class="modal fade" id="qrScannerModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
